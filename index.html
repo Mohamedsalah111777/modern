@@ -10,8 +10,8 @@
             --primary-light: #eff6ff;
             --success: #15803d;
             --success-bg: #dcfce7;
-            --warning: #b45309;
-            --warning-bg: #fef3c7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
             --danger: #b91c1c;
             --border: #cbd5e1;
             --text: #0f172a;
@@ -31,7 +31,6 @@
             color: var(--text);
         }
 
-        /* شاشة تسجيل الدخول */
         #login-screen {
             position: fixed;
             inset: 0;
@@ -84,9 +83,9 @@
             background: var(--primary);
             color: white;
             border: none;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
@@ -110,7 +109,6 @@
             font-weight: bold;
         }
 
-        /* الواجهة الرئيسية */
         #app-container {
             display: none;
             max-width: 1200px;
@@ -141,8 +139,8 @@
             font-size: 12px;
             padding: 3px 10px;
             border-radius: 12px;
-            background: var(--warning-bg);
-            color: var(--warning);
+            background: var(--warn-bg);
+            color: var(--warn);
             display: inline-block;
             margin-top: 4px;
             font-weight: 600;
@@ -160,26 +158,29 @@
             align-items: center;
         }
 
-        .date-picker-group {
+        .week-selector-group {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: var(--bg);
+            background: var(--primary-light);
             padding: 6px 10px;
             border-radius: 8px;
-            border: 1px solid var(--border);
+            border: 1px solid #bfdbfe;
             font-size: 13px;
             font-weight: 600;
         }
 
-        .date-picker-group input {
-            border: none;
-            background: transparent;
+        .week-selector-group select {
+            border: 1px solid #93c5fd;
+            background: white;
             font-weight: bold;
             color: var(--primary);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            width: auto;
         }
 
-        /* شريط متابعة الإنجاز */
         .status-strip {
             background: white;
             padding: 12px 16px;
@@ -210,7 +211,7 @@
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .emp-chip.done {
@@ -220,7 +221,6 @@
             font-weight: bold;
         }
 
-        /* شبكة كروت الموظفين */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
@@ -240,12 +240,12 @@
         }
 
         .emp-card.locked {
-            opacity: 0.85;
+            opacity: 0.88;
         }
 
         .card-header {
             background: var(--primary-light);
-            padding: 12px 16px;
+            padding: 12px 14px;
             border-bottom: 1px solid var(--border);
             display: flex;
             flex-wrap: wrap;
@@ -289,10 +289,10 @@
         .hours-badge {
             font-size: 12px;
             font-weight: bold;
-            padding: 3px 10px;
+            padding: 3px 9px;
             border-radius: 6px;
-            background: var(--warning-bg);
-            color: var(--warning);
+            background: var(--warn-bg);
+            color: var(--warn);
             border: 1px solid #fcd34d;
         }
 
@@ -306,7 +306,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             background: white;
@@ -347,7 +347,7 @@
             white-space: nowrap;
         }
 
-        select, input[type="text"].note-input {
+        select.time-select, input[type="text"].note-input {
             width: 100%;
             padding: 4px;
             border: 1px solid #cbd5e1;
@@ -367,8 +367,8 @@
 
         .card-footer {
             background: #f8fafc;
-            padding: 8px 16px;
             border-top: 1px solid #e2e8f0;
+            padding: 8px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -377,7 +377,6 @@
             font-weight: 600;
         }
 
-        /* تنسيق الطباعة الرسمي للـ HR */
         @media print {
             body { background: white; font-size: 11px; }
             #login-screen, .no-print, .status-strip, .controls, .done-toggle, .card-footer { display: none !important; }
@@ -405,6 +404,7 @@
             .emp-name { color: black; font-size: 12px; }
             .emp-code-box { border: none; background: transparent; font-weight: bold; }
             .emp-code-box input { border: none; background: transparent; color: black; text-align: right; }
+            .hours-badge { border: 1px solid black; background: white !important; color: black !important; font-size: 10px; padding: 1px 5px; }
             th, td {
                 border: 1px solid black;
                 padding: 3px 4px;
@@ -416,7 +416,7 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            select, input[type="text"].note-input {
+            select.time-select, input[type="text"].note-input {
                 border: none;
                 appearance: none;
                 -webkit-appearance: none;
@@ -432,35 +432,33 @@
 </head>
 <body>
 
-    <!-- شاشة الباسورد الموحد -->
     <div id="login-screen">
         <div class="login-box">
             <h2>جدول شيفتات الفريق</h2>
             <p>أدخل كلمة المرور الموحدة للدخول والتعديل</p>
             <form id="login-form" onsubmit="handleLogin(event)">
-                <input type="password" id="password-input" placeholder="••••••••••••" autocomplete="off" required>
+                <input type="text" id="password-input" placeholder="أدخل كلمة المرور" autocomplete="off" required>
                 <button type="submit" class="btn btn-full">دخول</button>
             </form>
             <div id="login-error">كلمة المرور غير صحيحة، حاول مرة أخرى</div>
         </div>
     </div>
 
-    <!-- التطبيق الرئيسي -->
     <div id="app-container">
         <div class="header-bar">
             <div class="header-title">
                 <h1>جدول الحضور والانصراف الأسبوعي (HR)</h1>
-                <span id="sync-status" class="sync-badge">جاري الاتصال بقاعدة البيانات...</span>
+                <span id="sync-status" class="sync-badge">جاري الاتصال بـ Firebase...</span>
             </div>
 
             <div class="controls no-print">
-                <div class="date-picker-group">
-                    <label for="week-start">بداية الأسبوع (الأحد):</label>
-                    <input type="date" id="week-start" onchange="changeWeekStart()">
+                <div class="week-selector-group">
+                    <label for="week-select">الأسبوع (يبدأ الأحد):</label>
+                    <select id="week-select" onchange="changeWeekSelect()"></select>
                 </div>
-                <button class="btn btn-outline" onclick="copyPreviousWeek()">نسخ الأسبوع السابق</button>
+                <button class="btn btn-outline" onclick="copyPreviousWeek()">📋 نسخ الأسبوع السابق</button>
                 <button id="lock-btn" class="btn btn-outline" onclick="toggleLock()">🔓 مفتوح للتعديل</button>
-                <button class="btn btn-success" onclick="exportCSV()">📥 تصدير Excel (CSV)</button>
+                <button class="btn btn-success" onclick="exportCSV()">📥 تصدير Excel</button>
                 <button class="btn" onclick="window.print()">🖨️ طباعة / PDF</button>
             </div>
         </div>
@@ -474,13 +472,10 @@
     </div>
 
     <script>
-        // =========================================================================
-        // إعدادات Firebase Realtime Database وكلمة المرور الموحدة
-        // =========================================================================
-        const FIREBASE_DB_URL = "https://modern-43a45-default-rtdb.firebaseio.com";
-        const UNIFIED_PASSWORD = "modern12345";
+        var UNIFIED_PASSWORD = "modern12345";
+        var DB_URL = "https://modern-43a45-default-rtdb.firebaseio.com";
 
-        const EMPLOYEES = [
+        var EMPLOYEES = [
             { id: "emp1", name: "عاطف احمد حسين مسعود", code: "17" },
             { id: "emp2", name: "تامر سمير عبد الفتاح عوض", code: "000018" },
             { id: "emp3", name: "محمد صلاح علواني مهينه", code: "19" },
@@ -491,9 +486,9 @@
             { id: "emp8", name: "محمد فؤاد محمد حسن", code: "464" }
         ];
 
-        const DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+        var DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-        const TIME_OPTIONS = [
+        var TIME_OPTIONS = [
             "", "مستمر",
             "00:00:00", "01:00:00", "02:00:00", "03:00:00", "04:00:00", "05:00:00",
             "06:00:00", "07:00:00", "08:00:00", "09:00:00", "10:00:00", "11:00:00",
@@ -501,20 +496,18 @@
             "18:00:00", "19:00:00", "20:00:00", "21:00:00", "22:00:00", "23:00:00", "23:59:00"
         ];
 
-        let currentWeekStart = "";
-        let weekData = { locked: false, employees: {} };
-        let pollTimer = null;
-        let lastCloudHash = "";
+        var currentWeekStart = "";
+        var weekData = { locked: false, employees: {} };
+        var pollTimer = null;
 
-        // التحقق من الباسورد عند الفتح
         function handleLogin(e) {
             if (e) e.preventDefault();
-            const inputVal = document.getElementById("password-input").value.trim();
+            var inputVal = document.getElementById("password-input").value.trim();
             if (inputVal.toLowerCase() === UNIFIED_PASSWORD.toLowerCase()) {
                 sessionStorage.setItem("team_auth_ok", "1");
                 unlockApp();
             } else {
-                const err = document.getElementById("login-error");
+                var err = document.getElementById("login-error");
                 err.style.display = "block";
                 document.getElementById("password-input").value = "";
                 document.getElementById("password-input").focus();
@@ -527,7 +520,7 @@
             initApp();
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", function() {
             if (sessionStorage.getItem("team_auth_ok") === "1") {
                 unlockApp();
             } else {
@@ -535,225 +528,263 @@
             }
         });
 
-        function getDefaultSunday() {
-            const now = new Date();
-            const day = now.getDay();
-            const diff = now.getDate() - day;
-            const sunday = new Date(now.setDate(diff));
-            return sunday.toISOString().split("T")[0];
+        function formatDateISO(d) {
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1);
+            if (m.length < 2) m = "0" + m;
+            var day = String(d.getDate());
+            if (day.length < 2) day = "0" + day;
+            return y + "-" + m + "-" + day;
+        }
+
+        function formatDateShort(d) {
+            var day = String(d.getDate());
+            if (day.length < 2) day = "0" + day;
+            var m = String(d.getMonth() + 1);
+            if (m.length < 2) m = "0" + m;
+            return day + "/" + m;
+        }
+
+        function getCurrentSundayDate() {
+            var now = new Date();
+            now.setHours(12, 0, 0, 0);
+            var day = now.getDay();
+            now.setDate(now.getDate() - day);
+            return now;
+        }
+
+        function populateWeekDropdown() {
+            var select = document.getElementById("week-select");
+            var currentSun = getCurrentSundayDate();
+            var currentSunKey = formatDateISO(currentSun);
+            var optionsHtml = "";
+
+            for (var offset = -8; offset <= 4; offset++) {
+                var sun = new Date(currentSun);
+                sun.setDate(currentSun.getDate() + (offset * 7));
+                var sat = new Date(sun);
+                sat.setDate(sun.getDate() + 6);
+
+                var key = formatDateISO(sun);
+                var label = "الأحد " + formatDateShort(sun) + " إلى السبت " + formatDateShort(sat);
+                if (offset === 0) label += " (الأسبوع الحالي)";
+                if (offset === 1) label += " (الأسبوع القادم)";
+                if (offset === -1) label += " (الأسبوع الماضي)";
+
+                optionsHtml += '<option value="' + key + '">' + label + '</option>';
+            }
+
+            select.innerHTML = optionsHtml;
+            var savedDate = localStorage.getItem("last_selected_week");
+            if (savedDate && select.querySelector('option[value="' + savedDate + '"]')) {
+                currentWeekStart = savedDate;
+            } else {
+                currentWeekStart = currentSunKey;
+            }
+            select.value = currentWeekStart;
         }
 
         function initApp() {
-            const savedDate = localStorage.getItem("last_selected_week");
-            currentWeekStart = savedDate || getDefaultSunday();
-            document.getElementById("week-start").value = currentWeekStart;
+            populateWeekDropdown();
             loadWeekData(currentWeekStart);
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(function() {
+                fetchFromFirebase(currentWeekStart, true);
+            }, 8000);
         }
 
-        function changeWeekStart() {
-            currentWeekStart = document.getElementById("week-start").value;
+        function changeWeekSelect() {
+            currentWeekStart = document.getElementById("week-select").value;
             localStorage.setItem("last_selected_week", currentWeekStart);
             loadWeekData(currentWeekStart);
         }
 
         function createEmptyWeekStructure() {
-            const data = { locked: false, employees: {} };
-            EMPLOYEES.forEach(emp => {
+            var data = { locked: false, employees: {} };
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                var emp = EMPLOYEES[i];
+                var days = [];
+                for (var d = 0; d < 7; d++) {
+                    days.push({ in: "", out: "", note: "" });
+                }
                 data.employees[emp.id] = {
                     code: emp.code,
                     done: false,
-                    days: Array.from({ length: 7 }, () => ({ in: "", out: "", note: "" }))
+                    days: days
                 };
-            });
+            }
             return data;
         }
 
-        function updateSyncBadge(isOnline, text) {
-            const el = document.getElementById("sync-status");
-            el.textContent = text;
-            if (isOnline) el.classList.add("online");
-            else el.classList.remove("online");
-        }
-
-        async function fetchCloudWeek(weekKey) {
-            try {
-                const res = await fetch(`${FIREBASE_DB_URL}/schedules/${weekKey}.json`);
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                const data = await res.json();
-                updateSyncBadge(true, "متصل سحابياً (مزامنة لحظية) 🟢");
-                return data;
-            } catch (e) {
-                updateSyncBadge(false, "وضع التخزين المحلي (تعذر الاتصال بالسحابة)");
-                return null;
-            }
-        }
-
-        async function loadWeekData(weekKey) {
-            if (pollTimer) {
-                clearInterval(pollTimer);
-                pollTimer = null;
-            }
-            lastCloudHash = "";
-
-            const localRaw = localStorage.getItem("week_schedule_" + weekKey);
-            weekData = localRaw ? JSON.parse(localRaw) : createEmptyWeekStructure();
-            ensureAllEmployeesExist();
-            renderApp();
-
-            const cloudData = await fetchCloudWeek(weekKey);
-            if (cloudData && cloudData.employees) {
-                weekData = cloudData;
-                ensureAllEmployeesExist();
-                lastCloudHash = JSON.stringify(weekData);
-                localStorage.setItem("week_schedule_" + weekKey, lastCloudHash);
-                renderApp();
-            }
-
-            pollTimer = setInterval(async () => {
-                if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) {
-                    return;
-                }
-                const latest = await fetchCloudWeek(weekKey);
-                if (latest && latest.employees) {
-                    const newHash = JSON.stringify(latest);
-                    if (newHash !== lastCloudHash) {
-                        weekData = latest;
-                        ensureAllEmployeesExist();
-                        lastCloudHash = newHash;
-                        localStorage.setItem("week_schedule_" + weekKey, newHash);
-                        renderApp();
-                    }
-                }
-            }, 5000);
-        }
-
         function ensureAllEmployeesExist() {
+            if (!weekData || typeof weekData !== "object") {
+                weekData = createEmptyWeekStructure();
+            }
             if (!weekData.employees) weekData.employees = {};
-            EMPLOYEES.forEach(emp => {
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                var emp = EMPLOYEES[i];
                 if (!weekData.employees[emp.id]) {
+                    var days = [];
+                    for (var d = 0; d < 7; d++) {
+                        days.push({ in: "", out: "", note: "" });
+                    }
                     weekData.employees[emp.id] = {
                         code: emp.code,
                         done: false,
-                        days: Array.from({ length: 7 }, () => ({ in: "", out: "", note: "" }))
+                        days: days
                     };
                 }
-                if (!weekData.employees[emp.id].days || weekData.employees[emp.id].days.length < 7) {
-                    weekData.employees[emp.id].days = Array.from({ length: 7 }, () => ({ in: "", out: "", note: "" }));
-                }
-            });
-        }
-
-        async function saveWeekData() {
-            const serialized = JSON.stringify(weekData);
-            lastCloudHash = serialized;
-            localStorage.setItem("week_schedule_" + currentWeekStart, serialized);
-            try {
-                const res = await fetch(`${FIREBASE_DB_URL}/schedules/${currentWeekStart}.json`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: serialized
-                });
-                if (res.ok) updateSyncBadge(true, "تم الحفظ سحابياً 🟢");
-            } catch (e) {
-                updateSyncBadge(false, "محفوظ محلياً فقط");
             }
         }
 
-        function getFormattedDates(startStr) {
-            const parts = startStr.split("-");
-            const base = new Date(parts[0], parts[1] - 1, parts[2]);
-            return DAYS_AR.map((dayName, idx) => {
-                const d = new Date(base);
-                d.setDate(base.getDate() + idx);
-                const dd = String(d.getDate()).padStart(2, "0");
-                const mm = String(d.getMonth() + 1).padStart(2, "0");
-                return `${dayName} ${dd}/${mm}`;
-            });
+        function setSyncBadge(isOnline, text) {
+            var badge = document.getElementById("sync-status");
+            if (!badge) return;
+            badge.textContent = text;
+            if (isOnline) {
+                badge.classList.add("online");
+            } else {
+                badge.classList.remove("online");
+            }
         }
 
-        function parseTimeToHours(t) {
-            if (!t || t === "مستمر") return null;
-            if (t === "23:59:00") return 24;
-            const parts = t.split(":");
-            const h = parseInt(parts[0], 10);
-            const m = parseInt(parts[1] || "0", 10);
+        function fetchFromFirebase(weekKey, isBackground) {
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", DB_URL + "/schedules/" + weekKey + ".json", true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        setSyncBadge(true, "متصل سحابياً بـ Firebase 🟢");
+                        try {
+                            var remoteData = JSON.parse(xhr.responseText);
+                            if (remoteData && remoteData.employees) {
+                                var currentStr = JSON.stringify(weekData);
+                                var remoteStr = JSON.stringify(remoteData);
+                                if (currentStr !== remoteStr) {
+                                    weekData = remoteData;
+                                    ensureAllEmployeesExist();
+                                    localStorage.setItem("week_schedule_" + weekKey, JSON.stringify(weekData));
+                                    renderApp();
+                                }
+                            }
+                        } catch (e) {}
+                    } else if (!isBackground) {
+                        setSyncBadge(false, "وضع التخزين المحلي (تحقق من الإنترنت)");
+                    }
+                }
+            };
+            xhr.send();
+        }
+
+        function loadWeekData(weekKey) {
+            var localRaw = localStorage.getItem("week_schedule_" + weekKey);
+            weekData = localRaw ? JSON.parse(localRaw) : createEmptyWeekStructure();
+            ensureAllEmployeesExist();
+            renderApp();
+            fetchFromFirebase(weekKey, false);
+        }
+
+        function saveWeekData() {
+            localStorage.setItem("week_schedule_" + currentWeekStart, JSON.stringify(weekData));
+            var xhr = new XMLHttpRequest();
+            xhr.open("PUT", DB_URL + "/schedules/" + currentWeekStart + ".json", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        setSyncBadge(true, "تم الحفظ سحابياً 🟢");
+                    } else {
+                        setSyncBadge(false, "محفوظ محلياً (فشل الحفظ السحابي)");
+                    }
+                }
+            };
+            xhr.send(JSON.stringify(weekData));
+        }
+
+        function getFormattedDates(startStr) {
+            var parts = startStr.split("-");
+            var base = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            var result = [];
+            for (var idx = 0; idx < 7; idx++) {
+                var d = new Date(base);
+                d.setDate(base.getDate() + idx);
+                result.push(DAYS_AR[idx] + " " + formatDateShort(d));
+            }
+            return result;
+        }
+
+        function parseTimeToHours(timeStr) {
+            if (!timeStr || timeStr === "مستمر") return null;
+            if (timeStr === "23:59:00") return 24;
+            var parts = timeStr.split(":");
+            var h = parseInt(parts[0], 10) || 0;
+            var m = parseInt(parts[1], 10) || 0;
             return h + (m / 60);
         }
 
         function calculateEmployeeHours(days) {
-            let totalHours = 0;
-            let workDays = 0;
-            let hasIncomplete = false;
-            let contStartHour = null;
+            var total = 0;
+            var workDays = 0;
+            var hasUnclosedCont = false;
 
-            for (let i = 0; i < days.length; i++) {
-                const tIn = days[i].in;
-                const tOut = days[i].out;
+            for (var i = 0; i < days.length; i++) {
+                var tIn = days[i].in;
+                var tOut = days[i].out;
 
                 if (!tIn && !tOut) continue;
                 workDays++;
 
                 if (tIn !== "مستمر" && tOut === "مستمر") {
-                    const hIn = parseTimeToHours(tIn);
-                    if (hIn !== null) {
-                        totalHours += (24 - hIn);
-                        contStartHour = 0;
-                    } else {
-                        hasIncomplete = true;
+                    var hStart = parseTimeToHours(tIn);
+                    if (hStart !== null) total += (24 - hStart);
+                    if (i === days.length - 1 || days[i + 1].in !== "مستمر") {
+                        hasUnclosedCont = true;
                     }
-                } else if (tIn === "مستمر" && tOut === "مستمر") {
-                    totalHours += 24;
                 } else if (tIn === "مستمر" && tOut !== "مستمر") {
-                    const hOut = parseTimeToHours(tOut);
-                    if (hOut !== null) {
-                        totalHours += hOut;
-                        contStartHour = null;
-                    } else {
-                        hasIncomplete = true;
-                    }
-                } else if (tIn && tOut && tIn !== "مستمر" && tOut !== "مستمر") {
-                    const hIn = parseTimeToHours(tIn);
-                    const hOut = parseTimeToHours(tOut);
-                    if (hIn !== null && hOut !== null) {
-                        if (hOut >= hIn) {
-                            totalHours += (hOut - hIn);
+                    var hEnd = parseTimeToHours(tOut);
+                    if (hEnd !== null) total += hEnd;
+                } else if (tIn === "مستمر" && tOut === "مستمر") {
+                    total += 24;
+                } else {
+                    var s = parseTimeToHours(tIn);
+                    var e = parseTimeToHours(tOut);
+                    if (s !== null && e !== null) {
+                        if (e >= s) {
+                            total += (e - s);
                         } else {
-                            totalHours += ((24 - hIn) + hOut);
+                            total += ((24 - s) + e);
                         }
                     }
-                } else {
-                    hasIncomplete = true;
                 }
             }
 
-            if (contStartHour !== null) hasIncomplete = true;
             return {
-                hours: Math.round(totalHours * 10) / 10,
-                workDays,
-                hasIncomplete
+                hours: Math.round(total * 10) / 10,
+                workDays: workDays,
+                hasUnclosedCont: hasUnclosedCont
             };
         }
 
         function updateTime(empId, dayIdx, field, value) {
             if (weekData.locked) return;
-            const empDays = weekData.employees[empId].days;
+            var empDays = weekData.employees[empId].days;
             empDays[dayIdx][field] = value;
 
             if (field === "out" && value === "مستمر" && dayIdx < 6) {
                 empDays[dayIdx + 1].in = "مستمر";
             }
 
-            const tIn = empDays[dayIdx].in;
-            const tOut = empDays[dayIdx].out;
+            var tIn = empDays[dayIdx].in;
+            var tOut = empDays[dayIdx].out;
             if (tIn && tOut && tIn !== "مستمر" && tOut !== "مستمر") {
-                const hIn = parseInt(tIn.split(":")[0], 10);
-                const hOut = parseInt(tOut.split(":")[0], 10);
+                var hIn = parseInt(tIn.split(":")[0], 10);
+                var hOut = parseInt(tOut.split(":")[0], 10);
                 if (hOut < hIn && hOut > 0) {
-                    empDays[dayIdx].note = `الانصراف ${hOut} صباح اليوم التالي`;
-                } else if (empDays[dayIdx].note && empDays[dayIdx].note.includes("صباح اليوم التالي")) {
+                    empDays[dayIdx].note = "الانصراف " + hOut + " صباح اليوم التالي";
+                } else if (empDays[dayIdx].note.indexOf("صباح اليوم التالي") !== -1) {
                     empDays[dayIdx].note = "";
                 }
-            } else if (empDays[dayIdx].note && empDays[dayIdx].note.includes("صباح اليوم التالي")) {
+            } else if (empDays[dayIdx].note.indexOf("صباح اليوم التالي") !== -1) {
                 empDays[dayIdx].note = "";
             }
 
@@ -786,153 +817,175 @@
             renderApp();
         }
 
-        async function copyPreviousWeek() {
+        function applyCopiedWeek(parsed) {
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                var emp = EMPLOYEES[i];
+                if (parsed.employees && parsed.employees[emp.id]) {
+                    weekData.employees[emp.id].days = JSON.parse(JSON.stringify(parsed.employees[emp.id].days));
+                    weekData.employees[emp.id].done = false;
+                }
+            }
+            saveWeekData();
+            renderApp();
+            alert("تم نسخ شيفتات الأسبوع السابق بنجاح على تواريخ هذا الأسبوع!");
+        }
+
+        function copyPreviousWeek() {
             if (weekData.locked) return alert("الأسبوع مقفول حالياً، افتح القفل أولاً.");
-            const parts = currentWeekStart.split("-");
-            const prev = new Date(parts[0], parts[1] - 1, parts[2]);
+            var parts = currentWeekStart.split("-");
+            var prev = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
             prev.setDate(prev.getDate() - 7);
-            const prevKey = prev.toISOString().split("T")[0];
+            var prevKey = formatDateISO(prev);
 
-            let parsed = await fetchCloudWeek(prevKey);
-            if (!parsed || !parsed.employees) {
-                const prevRaw = localStorage.getItem("week_schedule_" + prevKey);
-                if (prevRaw) parsed = JSON.parse(prevRaw);
-            }
+            if (!confirm("هل تريد نسخ شيفتات الأسبوع السابق (" + prevKey + ") إلى هذا الأسبوع؟")) return;
 
-            if (!parsed || !parsed.employees) {
-                return alert("لا توجد بيانات محفوظة للأسبوع السابق (" + prevKey + ")");
-            }
-
-            if (confirm("هل تريد نسخ شيفتات الأسبوع السابق (" + prevKey + ") إلى هذا الأسبوع؟")) {
-                EMPLOYEES.forEach(emp => {
-                    if (parsed.employees[emp.id]) {
-                        weekData.employees[emp.id].days = JSON.parse(JSON.stringify(parsed.employees[emp.id].days));
-                        weekData.employees[emp.id].done = false;
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", DB_URL + "/schedules/" + prevKey + ".json", true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200 && xhr.responseText && xhr.responseText !== "null") {
+                        try {
+                            var remotePrev = JSON.parse(xhr.responseText);
+                            if (remotePrev && remotePrev.employees) {
+                                applyCopiedWeek(remotePrev);
+                                return;
+                            }
+                        } catch (e) {}
                     }
-                });
-                saveWeekData();
-                renderApp();
-            }
+                    var prevRaw = localStorage.getItem("week_schedule_" + prevKey);
+                    if (prevRaw) {
+                        applyCopiedWeek(JSON.parse(prevRaw));
+                    } else {
+                        alert("لا توجد بيانات محفوظة للأسبوع السابق (" + prevKey + ")");
+                    }
+                }
+            };
+            xhr.send();
         }
 
         function renderTimeOptions(selectedVal) {
-            return TIME_OPTIONS.map(opt => {
-                const label = opt === "" ? "---" : opt;
-                const sel = opt === selectedVal ? "selected" : "";
-                return `<option value="${opt}" ${sel}>${label}</option>`;
-            }).join("");
+            var html = "";
+            for (var i = 0; i < TIME_OPTIONS.length; i++) {
+                var opt = TIME_OPTIONS[i];
+                var label = opt === "" ? "---" : opt;
+                var sel = opt === selectedVal ? "selected" : "";
+                html += '<option value="' + opt + '" ' + sel + '>' + label + '</option>';
+            }
+            return html;
         }
 
         function renderApp() {
-            const dates = getFormattedDates(currentWeekStart);
-            const lockBtn = document.getElementById("lock-btn");
+            var dates = getFormattedDates(currentWeekStart);
+            var lockBtn = document.getElementById("lock-btn");
             if (weekData.locked) {
-                lockBtn.innerHTML = "🔒 الأسبوع مقفول (اضغط للفتح)";
+                lockBtn.innerHTML = "🔒 مقفول (اضغط للفتح)";
                 lockBtn.className = "btn btn-danger";
             } else {
                 lockBtn.innerHTML = "🔓 مفتوح للتعديل";
                 lockBtn.className = "btn btn-outline";
             }
 
-            const chipsHtml = EMPLOYEES.map(emp => {
-                const empState = weekData.employees[emp.id];
-                const isDone = empState?.done;
-                const stats = calculateEmployeeHours(empState.days);
-                return `<div class="emp-chip ${isDone ? 'done' : ''}" onclick="document.getElementById('card-${emp.id}').scrollIntoView({behavior:'smooth'})">
-                    ${isDone ? '✅' : '⏳'} ${emp.name.split(" ")[0]} ${emp.name.split(" ")[1]} (${stats.hours} س)
-                </div>`;
-            }).join("");
+            var chipsHtml = "";
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                var emp = EMPLOYEES[i];
+                var empState = weekData.employees[emp.id];
+                var isDone = empState && empState.done;
+                var stats = calculateEmployeeHours(empState.days);
+                var nameParts = emp.name.split(" ");
+                var shortName = nameParts[0] + " " + (nameParts[1] || "");
+
+                chipsHtml += '<div class="emp-chip ' + (isDone ? 'done' : '') + '" onclick="document.getElementById(\'card-' + emp.id + '\').scrollIntoView({behavior:\'smooth\'})">' +
+                    (isDone ? '✅' : '⏳') + ' ' + shortName + ' (' + stats.hours + ' س)' +
+                '</div>';
+            }
             document.getElementById("status-chips").innerHTML = chipsHtml;
 
-            const cardsHtml = EMPLOYEES.map(emp => {
-                const empState = weekData.employees[emp.id];
-                const disabledAttr = weekData.locked ? "disabled" : "";
-                const stats = calculateEmployeeHours(empState.days);
-                const isExact40 = stats.hours === 40 && !stats.hasIncomplete;
+            var cardsHtml = "";
+            for (var j = 0; j < EMPLOYEES.length; j++) {
+                var empObj = EMPLOYEES[j];
+                var state = weekData.employees[empObj.id];
+                var disabledAttr = weekData.locked ? "disabled" : "";
+                var empStats = calculateEmployeeHours(state.days);
+                var isComplete40 = (empStats.hours === 40 && !empStats.hasUnclosedCont);
 
-                const rowsHtml = dates.map((dateStr, idx) => {
-                    const dayObj = empState.days[idx];
-                    const isCont = dayObj.in === "مستمر" || dayObj.out === "مستمر";
-                    const isOff = !dayObj.in && !dayObj.out;
-                    const rowClass = isCont ? "row-cont" : (isOff ? "row-off" : "");
+                var rowsHtml = "";
+                for (var idx = 0; idx < 7; idx++) {
+                    var dateStr = dates[idx];
+                    var dayObj = state.days[idx];
+                    var isCont = dayObj.in === "مستمر" || dayObj.out === "مستمر";
+                    var isOff = !dayObj.in && !dayObj.out;
+                    var rowClass = isCont ? "row-cont" : (isOff ? "row-off" : "");
+                    var safeNote = (dayObj.note || "").replace(/"/g, "&quot;");
 
-                    return `<tr class="${rowClass}">
-                        <td class="day-cell">${dateStr}</td>
-                        <td>
-                            <select ${disabledAttr} onchange="updateTime('${emp.id}', ${idx}, 'in', this.value)">
-                                ${renderTimeOptions(dayObj.in)}
-                            </select>
-                        </td>
-                        <td>
-                            <select ${disabledAttr} onchange="updateTime('${emp.id}', ${idx}, 'out', this.value)">
-                                ${renderTimeOptions(dayObj.out)}
-                            </select>
-                        </td>
-                        <td>
-                            <input type="text" class="note-input" ${disabledAttr} value="${dayObj.note || ''}" 
-                                placeholder="-" onchange="updateNote('${emp.id}', ${idx}, this.value)">
-                        </td>
-                    </tr>`;
-                }).join("");
+                    rowsHtml += '<tr class="' + rowClass + '">' +
+                        '<td class="day-cell">' + dateStr + '</td>' +
+                        '<td><select class="time-select" ' + disabledAttr + ' onchange="updateTime(\'' + empObj.id + '\', ' + idx + ', \'in\', this.value)">' + renderTimeOptions(dayObj.in) + '</select></td>' +
+                        '<td><select class="time-select" ' + disabledAttr + ' onchange="updateTime(\'' + empObj.id + '\', ' + idx + ', \'out\', this.value)">' + renderTimeOptions(dayObj.out) + '</select></td>' +
+                        '<td><input type="text" class="note-input" ' + disabledAttr + ' value="' + safeNote + '" placeholder="-" onchange="updateNote(\'' + empObj.id + '\', ' + idx + ', this.value)"></td>' +
+                    '</tr>';
+                }
 
-                return `<div class="emp-card ${weekData.locked ? 'locked' : ''}" id="card-${emp.id}">
-                    <div class="card-header">
-                        <div class="emp-info">
-                            <span class="emp-name">${emp.name}</span>
-                            <div class="emp-code-box">
-                                <span>كود:</span>
-                                <input type="text" ${disabledAttr} value="${empState.code}" onchange="updateCode('${emp.id}', this.value)">
-                            </div>
-                            <span class="hours-badge ${isExact40 ? 'complete' : ''}">
-                                ${isExact40 ? '✅' : '⏱️'} ${stats.hours} ساعة
-                            </span>
-                        </div>
-                        <button class="done-toggle ${empState.done ? 'checked' : ''}" ${disabledAttr} onclick="toggleDone('${emp.id}')">
-                            ${empState.done ? '✅ تم الانتهاء' : '⬜ علم عند الانتهاء'}
-                        </button>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 26%">اليوم</th>
-                                <th style="width: 22%">ساعة الحضور</th>
-                                <th style="width: 22%">ساعة الانصراف</th>
-                                <th style="width: 30%">ملاحظات</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rowsHtml}</tbody>
-                    </table>
-                    <div class="card-footer no-print">
-                        <span>أيام العمل: ${stats.workDays} أيام</span>
-                        <span>الإجمالي الأسبوعي: ${stats.hours} ساعة ${stats.hasIncomplete ? '⚠️ (يوجد شيفت غير مكتمل)' : ''}</span>
-                    </div>
-                </div>`;
-            }).join("");
+                var safeCode = (state.code || "").replace(/"/g, "&quot;");
+                var hoursText = empStats.hasUnclosedCont ? (empStats.hours + " س (مستمر ناقص)") : (empStats.hours + " ساعة");
+
+                cardsHtml += '<div class="emp-card ' + (weekData.locked ? 'locked' : '') + '" id="card-' + empObj.id + '">' +
+                    '<div class="card-header">' +
+                        '<div class="emp-info">' +
+                            '<span class="emp-name">' + empObj.name + '</span>' +
+                            '<div class="emp-code-box">' +
+                                '<span>كود:</span>' +
+                                '<input type="text" ' + disabledAttr + ' value="' + safeCode + '" onchange="updateCode(\'' + empObj.id + '\', this.value)">' +
+                            '</div>' +
+                            '<span class="hours-badge ' + (isComplete40 ? 'complete' : '') + '">' + (isComplete40 ? '✅ ' : '⏱️ ') + hoursText + '</span>' +
+                        '</div>' +
+                        '<button class="done-toggle ' + (state.done ? 'checked' : '') + '" ' + disabledAttr + ' onclick="toggleDone(\'' + empObj.id + '\')">' +
+                            (state.done ? '✅ تم الانتهاء' : '⬜ علم عند الانتهاء') +
+                        '</button>' +
+                    '</div>' +
+                    '<table>' +
+                        '<thead>' +
+                            '<tr>' +
+                                '<th style="width: 26%">اليوم</th>' +
+                                '<th style="width: 22%">ساعة الحضور</th>' +
+                                '<th style="width: 22%">ساعة الانصراف</th>' +
+                                '<th style="width: 30%">ملاحظات</th>' +
+                            '</tr>' +
+                        '</thead>' +
+                        '<tbody>' + rowsHtml + '</tbody>' +
+                    '</table>' +
+                    '<div class="card-footer">' +
+                        '<span>أيام العمل: ' + empStats.workDays + ' أيام</span>' +
+                        '<span>إجمالي الساعات: ' + empStats.hours + ' ساعة</span>' +
+                    '</div>' +
+                '</div>';
+            }
 
             document.getElementById("cards-grid").innerHTML = cardsHtml;
         }
 
         function exportCSV() {
-            const dates = getFormattedDates(currentWeekStart);
-            let csvRows = [];
+            var dates = getFormattedDates(currentWeekStart);
+            var csvRows = [];
 
-            EMPLOYEES.forEach(emp => {
-                const empState = weekData.employees[emp.id];
-                csvRows.push(`"${emp.name}    كود: ${empState.code}",,,`);
-                csvRows.push(`"اليوم","ساعة الحضور","ساعة الانصراف","ملاحظات"`);
-                dates.forEach((dateStr, idx) => {
-                    const d = empState.days[idx];
-                    csvRows.push(`"${dateStr}","${d.in || ''}","${d.out || ''}","${d.note || ''}"`);
-                });
-                csvRows.push(`,,,`);
-            });
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                var emp = EMPLOYEES[i];
+                var empState = weekData.employees[emp.id];
+                var stats = calculateEmployeeHours(empState.days);
+                csvRows.push('"' + emp.name + '    كود: ' + empState.code + '    (إجمالي الساعات: ' + stats.hours + ')",,,');
+                csvRows.push('"اليوم","ساعة الحضور","ساعة الانصراف","ملاحظات"');
+                for (var idx = 0; idx < 7; idx++) {
+                    var d = empState.days[idx];
+                    csvRows.push('"' + dates[idx] + '","' + (d.in || '') + '","' + (d.out || '') + '","' + (d.note || '') + '"');
+                }
+                csvRows.push(',,,');
+            }
 
-            const bom = "\uFEFF";
-            const blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
+            var bom = "\uFEFF";
+            var blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
             a.href = url;
-            a.download = `HR_Schedule_${currentWeekStart}.csv`;
+            a.download = "HR_Schedule_" + currentWeekStart + ".csv";
             a.click();
             URL.revokeObjectURL(url);
         }
