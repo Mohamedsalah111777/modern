@@ -67,12 +67,13 @@
         .row-leave { background-color: var(--danger-bg); }
         .row-leave select.time-select { color: var(--danger); font-weight: bold; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-        .modal-box { background: white; border-radius: 14px; width: 100%; max-width: 750px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); }
+        .modal-box { background: white; border-radius: 14px; width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); }
         .modal-box.small { max-width: 420px; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
         .modal-header h3 { margin: 0; color: var(--primary); font-size: 18px; }
-        .report-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
-        .report-controls select, .report-controls input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .report-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); align-items: center; }
+        .report-controls input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .emp-report-page { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; background: white; }
         .report-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
         .summary-card { flex: 1; min-width: 160px; background: var(--primary-light); border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 10px; text-align: center; }
         .summary-card.leave { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
@@ -98,10 +99,21 @@
             body.printing-report #app-container { display: none !important; }
             body.printing-report #monthly-modal { position: static !important; background: white !important; display: block !important; padding: 0 !important; }
             body.printing-report .modal-box { box-shadow: none !important; max-width: 100% !important; max-height: none !important; padding: 0 !important; }
+            body.printing-report .emp-report-page {
+                border: 1.5px solid black !important;
+                border-radius: 0 !important;
+                margin-bottom: 0 !important;
+                padding: 12px !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            body.printing-report .emp-report-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
         }
     </style>
 </head>
-
 <body>
     <div id="app-container">
         <div class="header-bar">
@@ -131,7 +143,6 @@
         <div class="cards-grid" id="cards-grid"></div>
     </div>
 
-    <!-- نافذة نسخ أسبوع مخصص للموظف -->
     <div id="copy-modal" class="modal-overlay no-print">
         <div class="modal-box small">
             <div class="modal-header">
@@ -147,23 +158,21 @@
         </div>
     </div>
 
-    <!-- نافذة التقرير الشهري الفردي -->
     <div id="monthly-modal" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-header no-print">
-                <h3>📊 التقرير الشهري التفصيلي للموظف</h3>
+                <h3>📊 التقرير الشهري الشامل (كل موظف في صفحة)</h3>
                 <button class="btn btn-outline btn-sm" onclick="closeMonthlyReport()">✖ إغلاق</button>
             </div>
             <div class="report-controls no-print">
-                <select id="report-emp-select" onchange="generateMonthlyReport()"></select>
+                <label style="font-weight:bold; font-size:13px;">اختر الشهر:</label>
                 <input type="month" id="report-month-input" onchange="generateMonthlyReport()">
                 <button class="btn btn-success" onclick="exportMonthlyCSV()">📥 تصدير Excel شهري</button>
-                <button class="btn" onclick="printMonthlyReport()">🖨️ طباعة التقرير</button>
+                <button class="btn" onclick="printMonthlyReport()">🖨️ طباعة التقرير (كل موظف في صفحة)</button>
             </div>
             <div id="monthly-report-content"></div>
         </div>
     </div>
-
     <script>
         var ADMIN_PASSWORD = "mti12345";
         var DB_URL = "https://firebaseio.com";
@@ -248,7 +257,6 @@
             }
             return html;
         }
-
         function populateWeekDropdown() {
             var select = document.getElementById("week-select");
             select.innerHTML = buildWeekOptionsHtml();
@@ -270,7 +278,7 @@
             pollTimer = setInterval(function() {
                 fetchFromFirebase(currentWeekStart, true);
                 loadPasswords();
-            }, 8000);
+            }, 6000);
         });
 
         function changeWeekSelect() {
@@ -284,29 +292,25 @@
             if (localPwd) {
                 try { empPasswords = JSON.parse(localPwd); } catch (e) {}
             }
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", DB_URL + "/passwords.json", true);
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === 4 && xhr.status === 200) {
-                    try {
-                        var remotePwd = JSON.parse(xhr.responseText);
-                        if (remotePwd && typeof remotePwd === "object") {
-                            empPasswords = remotePwd;
-                            localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
-                            renderApp();
-                        }
-                    } catch (e) {}
-                }
-            };
-            xhr.send();
+            fetch(DB_URL + "/passwords.json?t=" + Date.now(), { cache: "no-store" })
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(remotePwd) {
+                    if (remotePwd && typeof remotePwd === "object") {
+                        empPasswords = remotePwd;
+                        localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
+                        renderApp();
+                    }
+                })
+                .catch(function() {});
         }
 
         function savePasswords() {
             localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
-            var xhr = new XMLHttpRequest();
-            xhr.open("PUT", DB_URL + "/passwords.json", true);
-            xhr.setRequestHeader("Content-Type", "application/json");
-            xhr.send(JSON.stringify(empPasswords));
+            fetch(DB_URL + "/passwords.json", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(empPasswords)
+            }).catch(function() {});
         }
 
         function handleEmpAuth(empId) {
@@ -362,7 +366,6 @@
                 alert("كلمة المرور الإدارية غير صحيحة!");
             }
         }
-
         function createEmptyWeekStructure() {
             var data = { locked: false, employees: {} };
             for (var i = 0; i < EMPLOYEES.length; i++) {
@@ -406,31 +409,29 @@
         }
 
         function fetchFromFirebase(weekKey, isBackground) {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", DB_URL + "/schedules/" + weekKey + ".json", true);
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === 4) {
-                    if (xhr.status === 200) {
-                        setSyncBadge(true, "متصل سحابياً بـ Firebase 🟢");
-                        try {
-                            var remoteData = JSON.parse(xhr.responseText);
-                            if (remoteData && remoteData.employees) {
-                                var currentStr = JSON.stringify(weekData);
-                                var remoteStr = JSON.stringify(remoteData);
-                                if (currentStr !== remoteStr) {
-                                    weekData = remoteData;
-                                    ensureAllEmployeesExist();
-                                    localStorage.setItem("week_schedule_" + weekKey, JSON.stringify(weekData));
-                                    renderApp();
-                                }
-                            }
-                        } catch (e) {}
-                    } else if (!isBackground) {
-                        setSyncBadge(false, "وضع التخزين المحلي (تحقق من الإنترنت)");
+            fetch(DB_URL + "/schedules/" + weekKey + ".json?t=" + Date.now(), { cache: "no-store" })
+                .then(function(res) {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .then(function(remoteData) {
+                    setSyncBadge(true, "متصل سحابياً بـ Firebase 🟢");
+                    if (remoteData && remoteData.employees) {
+                        var currentStr = JSON.stringify(weekData);
+                        var remoteStr = JSON.stringify(remoteData);
+                        if (currentStr !== remoteStr) {
+                            weekData = remoteData;
+                            ensureAllEmployeesExist();
+                            localStorage.setItem("week_schedule_" + weekKey, JSON.stringify(weekData));
+                            renderApp();
+                        }
                     }
-                }
-            };
-            xhr.send();
+                })
+                .catch(function(err) {
+                    if (!isBackground) {
+                        setSyncBadge(false, "وضع التخزين المحلي (" + err.message + ")");
+                    }
+                });
         }
 
         function loadWeekData(weekKey) {
@@ -443,16 +444,19 @@
 
         function saveWeekData() {
             localStorage.setItem("week_schedule_" + currentWeekStart, JSON.stringify(weekData));
-            var xhr = new XMLHttpRequest();
-            xhr.open("PUT", DB_URL + "/schedules/" + currentWeekStart + ".json", true);
-            xhr.setRequestHeader("Content-Type", "application/json");
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === 4) {
-                    if (xhr.status === 200) setSyncBadge(true, "تم الحفظ سحابياً 🟢");
-                    else setSyncBadge(false, "محفوظ محلياً (فشل الحفظ السحابي)");
-                }
-            };
-            xhr.send(JSON.stringify(weekData));
+            setSyncBadge(true, "جاري الحفظ سحابياً...");
+            fetch(DB_URL + "/schedules/" + currentWeekStart + ".json", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(weekData)
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                setSyncBadge(true, "تم الحفظ سحابياً 🟢");
+            })
+            .catch(function(err) {
+                setSyncBadge(false, "محفوظ محلياً (" + err.message + ")");
+            });
         }
         function getFormattedDates(startStr) {
             var parts = startStr.split("-");
@@ -571,18 +575,12 @@
             }
             var targetId = copyTargetEmpId;
 
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", DB_URL + "/schedules/" + sourceWeek + "/employees/" + targetId + ".json", true);
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === 4) {
-                    if (xhr.status === 200 && xhr.responseText && xhr.responseText !== "null") {
-                        try {
-                            var remoteEmp = JSON.parse(xhr.responseText);
-                            if (remoteEmp && remoteEmp.days) {
-                                applySingleEmployeeCopy(targetId, remoteEmp.days);
-                                return;
-                            }
-                        } catch (e) {}
+            fetch(DB_URL + "/schedules/" + sourceWeek + "/employees/" + targetId + ".json?t=" + Date.now(), { cache: "no-store" })
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(remoteEmp) {
+                    if (remoteEmp && remoteEmp.days) {
+                        applySingleEmployeeCopy(targetId, remoteEmp.days);
+                        return;
                     }
                     var localRaw = localStorage.getItem("week_schedule_" + sourceWeek);
                     if (localRaw) {
@@ -593,9 +591,10 @@
                         }
                     }
                     alert("لا توجد بيانات محفوظة لهذا الموظف في الأسبوع المختار (" + sourceWeek + ").");
-                }
-            };
-            xhr.send();
+                })
+                .catch(function() {
+                    alert("حدث خطأ أثناء الاتصال بالسحابة.");
+                });
         }
 
         function applySingleEmployeeCopy(empId, sourceDays) {
@@ -793,16 +792,9 @@
             return 0;
         }
 
-        var lastMonthlyExportRows = [];
+        var lastAllMonthlyCSVRows = [];
 
         function openMonthlyReport() {
-            var empSel = document.getElementById("report-emp-select");
-            var empHtml = "";
-            for (var i = 0; i < EMPLOYEES.length; i++) {
-                empHtml += '<option value="' + EMPLOYEES[i].id + '">' + EMPLOYEES[i].name + '</option>';
-            }
-            empSel.innerHTML = empHtml;
-
             var monthInp = document.getElementById("report-month-input");
             if (!monthInp.value) {
                 var now = new Date();
@@ -819,12 +811,11 @@
             document.body.classList.remove("printing-report");
         }
         function generateMonthlyReport() {
-            var empId = document.getElementById("report-emp-select").value;
             var monthVal = document.getElementById("report-month-input").value;
-            if (!empId || !monthVal) return;
+            if (!monthVal) return;
 
             var contentDiv = document.getElementById("monthly-report-content");
-            contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">جاري تجميع بيانات الشهر من السحابة...</p>';
+            contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">جاري تجميع بيانات الشهر لجميع الموظفين من السحابة...</p>';
 
             var parts = monthVal.split("-");
             var year = parseInt(parts[0], 10);
@@ -841,97 +832,98 @@
 
             var weekKeys = Object.keys(neededWeeks);
             var schedulesMap = {};
-            var completed = 0;
 
-            function onAllWeeksFetched() {
-                var empObj = null;
-                for (var i = 0; i < EMPLOYEES.length; i++) {
-                    if (EMPLOYEES[i].id === empId) empObj = EMPLOYEES[i];
-                }
-
-                var totalHours = 0;
-                var totalLeaves = 0;
-                var rowsHtml = "";
-                var empCode = empObj.code;
-                lastMonthlyExportRows = [];
-
-                for (var dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-                    var curDate = new Date(year, monthIdx, dayNum, 12, 0, 0);
-                    var dayOfWeek = curDate.getDay();
-                    var sunDate = new Date(curDate);
-                    sunDate.setDate(curDate.getDate() - dayOfWeek);
-                    var wKey = formatDateISO(sunDate);
-
-                    var dayRecord = { in: "", out: "", note: "" };
-                    if (schedulesMap[wKey] && schedulesMap[wKey].employees && schedulesMap[wKey].employees[empId]) {
-                        var eData = schedulesMap[wKey].employees[empId];
-                        if (eData.code) empCode = eData.code;
-                        if (eData.days && eData.days[dayOfWeek]) {
-                            dayRecord = eData.days[dayOfWeek];
+            var promises = weekKeys.map(function(wk) {
+                return fetch(DB_URL + "/schedules/" + wk + ".json?t=" + Date.now(), { cache: "no-store" })
+                    .then(function(res) { return res.ok ? res.json() : null; })
+                    .then(function(data) {
+                        if (data) schedulesMap[wk] = data;
+                        else {
+                            var loc = localStorage.getItem("week_schedule_" + wk);
+                            if (loc) schedulesMap[wk] = JSON.parse(loc);
                         }
+                    })
+                    .catch(function() {
+                        var loc = localStorage.getItem("week_schedule_" + wk);
+                        if (loc) schedulesMap[wk] = JSON.parse(loc);
+                    });
+            });
+
+            Promise.all(promises).then(function() {
+                var allPagesHtml = "";
+                lastAllMonthlyCSVRows = ['"التقرير الشهري الشامل - ' + monthVal + '",,,,'];
+
+                for (var eIdx = 0; eIdx < EMPLOYEES.length; eIdx++) {
+                    var empObj = EMPLOYEES[eIdx];
+                    var totalHours = 0;
+                    var totalLeaves = 0;
+                    var rowsHtml = "";
+                    var empCode = empObj.code;
+
+                    lastAllMonthlyCSVRows.push(',,,,');
+                    lastAllMonthlyCSVRows.push('"' + empObj.name + ' (كود: ' + (empCode || 'بدون') + ')",,,,');
+                    lastAllMonthlyCSVRows.push('"التاريخ","الحضور","الانصراف","الساعات","ملاحظات"');
+
+                    for (var dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+                        var curDate = new Date(year, monthIdx, dayNum, 12, 0, 0);
+                        var dayOfWeek = curDate.getDay();
+                        var sunDate = new Date(curDate);
+                        sunDate.setDate(curDate.getDate() - dayOfWeek);
+                        var wKey = formatDateISO(sunDate);
+
+                        var dayRecord = { in: "", out: "", note: "" };
+                        if (schedulesMap[wKey] && schedulesMap[wKey].employees && schedulesMap[wKey].employees[empObj.id]) {
+                            var eData = schedulesMap[wKey].employees[empObj.id];
+                            if (eData.code) empCode = eData.code;
+                            if (eData.days && eData.days[dayOfWeek]) {
+                                dayRecord = eData.days[dayOfWeek];
+                            }
+                        }
+
+                        var cIn = cleanTimeStr(dayRecord.in);
+                        var cOut = cleanTimeStr(dayRecord.out);
+                        var isLeave = (cIn === "إجازة" || cOut === "إجازة");
+                        var dayHrs = calcDayHours(cIn, cOut);
+
+                        if (isLeave) totalLeaves++;
+                        totalHours += dayHrs;
+
+                        var dateLabel = DAYS_AR[dayOfWeek] + " " + formatDateShort(curDate);
+                        var hrsLabel = isLeave ? "إجازة" : (dayHrs > 0 ? (Math.round(dayHrs * 10) / 10) + " س" : "-");
+                        var trClass = isLeave ? "row-leave" : "";
+
+                        rowsHtml += '<tr class="' + trClass + '">' +
+                            '<td class="day-cell">' + dateLabel + '</td>' +
+                            '<td>' + (cIn || "---") + '</td>' +
+                            '<td>' + (cOut || "---") + '</td>' +
+                            '<td>' + hrsLabel + '</td>' +
+                            '<td>' + (dayRecord.note || "-") + '</td>' +
+                        '</tr>';
+
+                        lastAllMonthlyCSVRows.push('"' + dateLabel + '","' + (cIn || "") + '","' + (cOut || "") + '","' + hrsLabel + '","' + (dayRecord.note || "") + '"');
                     }
 
-                    var cIn = cleanTimeStr(dayRecord.in);
-                    var cOut = cleanTimeStr(dayRecord.out);
-                    var isLeave = (cIn === "إجازة" || cOut === "إجازة");
-                    var dayHrs = calcDayHours(cIn, cOut);
+                    totalHours = Math.round(totalHours * 10) / 10;
+                    lastAllMonthlyCSVRows.push('"الإجمالي: ' + totalHours + ' ساعة","أيام الإجازة: ' + totalLeaves + ' يوم",,,');
 
-                    if (isLeave) totalLeaves++;
-                    totalHours += dayHrs;
-
-                    var dateLabel = DAYS_AR[dayOfWeek] + " " + formatDateShort(curDate);
-                    var hrsLabel = isLeave ? "إجازة" : (dayHrs > 0 ? (Math.round(dayHrs * 10) / 10) + " س" : "-");
-                    var trClass = isLeave ? "row-leave" : "";
-
-                    rowsHtml += '<tr class="' + trClass + '">' +
-                        '<td class="day-cell">' + dateLabel + '</td>' +
-                        '<td>' + (cIn || "---") + '</td>' +
-                        '<td>' + (cOut || "---") + '</td>' +
-                        '<td>' + hrsLabel + '</td>' +
-                        '<td>' + (dayRecord.note || "-") + '</td>' +
-                    '</tr>';
-
-                    lastMonthlyExportRows.push([dateLabel, cIn || "", cOut || "", hrsLabel, dayRecord.note || ""]);
+                    allPagesHtml += '<div class="emp-report-page">' +
+                        '<div style="text-align:center; margin-bottom:10px;">' +
+                            '<h3 style="margin:0 0 4px; color:var(--primary);">تقرير حضور وانصراف شهري - ' + monthVal + '</h3>' +
+                            '<div style="font-size:14px; font-weight:bold;">الموظف: ' + empObj.name + ' (كود: ' + (empCode || 'بدون') + ')</div>' +
+                        '</div>' +
+                        '<div class="report-summary">' +
+                            '<div class="summary-card"><span>إجمالي ساعات العمل خلال الشهر</span><strong>' + totalHours + ' ساعة</strong></div>' +
+                            '<div class="summary-card leave"><span>إجمالي أيام الإجازة</span><strong>' + totalLeaves + ' يوم</strong></div>' +
+                        '</div>' +
+                        '<table>' +
+                            '<thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الساعات</th><th>ملاحظات</th></tr></thead>' +
+                            '<tbody>' + rowsHtml + '</tbody>' +
+                        '</table>' +
+                    '</div>';
                 }
 
-                totalHours = Math.round(totalHours * 10) / 10;
-
-                var html = '<div style="text-align:center; margin-bottom:12px;">' +
-                    '<h3 style="margin:0 0 4px; color:var(--primary);">تقرير حضور وانصراف شهري - ' + monthVal + '</h3>' +
-                    '<div style="font-size:14px; font-weight:bold;">الموظف: ' + empObj.name + ' (كود: ' + (empCode || 'بدون') + ')</div>' +
-                '</div>' +
-                '<div class="report-summary">' +
-                    '<div class="summary-card"><span>إجمالي ساعات العمل خلال الشهر</span><strong>' + totalHours + ' ساعة</strong></div>' +
-                    '<div class="summary-card leave"><span>إجمالي أيام الإجازة</span><strong>' + totalLeaves + ' يوم</strong></div>' +
-                '</div>' +
-                '<table>' +
-                    '<thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الساعات</th><th>ملاحظات</th></tr></thead>' +
-                    '<tbody>' + rowsHtml + '</tbody>' +
-                '</table>';
-
-                contentDiv.innerHTML = html;
-            }
-
-            for (var w = 0; w < weekKeys.length; w++) {
-                (function(wk) {
-                    var xhr = new XMLHttpRequest();
-                    xhr.open("GET", DB_URL + "/schedules/" + wk + ".json", true);
-                    xhr.onreadystatechange = function() {
-                        if (xhr.readyState === 4) {
-                            if (xhr.status === 200 && xhr.responseText && xhr.responseText !== "null") {
-                                try { schedulesMap[wk] = JSON.parse(xhr.responseText); } catch (e) {}
-                            }
-                            if (!schedulesMap[wk]) {
-                                var loc = localStorage.getItem("week_schedule_" + wk);
-                                if (loc) schedulesMap[wk] = JSON.parse(loc);
-                            }
-                            completed++;
-                            if (completed === weekKeys.length) onAllWeeksFetched();
-                        }
-                    };
-                    xhr.send();
-                })(weekKeys[w]);
-            }
+                contentDiv.innerHTML = allPagesHtml;
+            });
         }
 
         function printMonthlyReport() {
@@ -940,29 +932,17 @@
         }
 
         function exportMonthlyCSV() {
-            var empSel = document.getElementById("report-emp-select");
-            var empName = empSel.options[empSel.selectedIndex].text;
             var monthVal = document.getElementById("report-month-input").value;
-            var csvRows = [
-                '"التقرير الشهري - ' + monthVal + '",,,,',
-                '"الموظف: ' + empName + '",,,,',
-                '"التاريخ","الحضور","الانصراف","الساعات","ملاحظات"'
-            ];
-            for (var i = 0; i < lastMonthlyExportRows.length; i++) {
-                var r = lastMonthlyExportRows[i];
-                csvRows.push('"' + r[0] + '","' + r[1] + '","' + r[2] + '","' + r[3] + '","' + r[4] + '"');
-            }
             var bom = "\uFEFF";
-            var blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            var blob = new Blob([bom + lastAllMonthlyCSVRows.join("\n")], { type: "text/csv;charset=utf-8;" });
             var url = URL.createObjectURL(blob);
             var a = document.createElement("a");
             a.href = url;
-            a.download = "Monthly_Report_" + monthVal + ".csv";
+            a.download = "All_Team_Monthly_" + monthVal + ".csv";
             a.click();
             URL.revokeObjectURL(url);
         }
     </script>
 </body>
 </html>
-
 
