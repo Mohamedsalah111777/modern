@@ -13,447 +13,101 @@
             --warn: #b45309;
             --warn-bg: #fef3c7;
             --danger: #b91c1c;
+            --danger-bg: #fee2e2;
             --border: #cbd5e1;
             --text: #0f172a;
             --muted: #64748b;
             --bg: #f8fafc;
         }
-
-        * {
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg);
-            color: var(--text);
-        }
-
-        #login-screen {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            padding: 20px;
-        }
-
-        .login-box {
-            background: white;
-            padding: 32px 24px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 380px;
-            text-align: center;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-        }
-
-        .login-box h2 {
-            margin: 0 0 8px;
-            color: var(--primary);
-        }
-
-        .login-box p {
-            margin: 0 0 20px;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .login-box input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 16px;
-            text-align: center;
-            margin-bottom: 12px;
-            direction: ltr;
-        }
-
-        .login-box input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: opacity 0.2s;
-        }
-
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: var(--bg); color: var(--text); }
+        .btn { background: var(--primary); color: white; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .btn:hover { opacity: 0.9; }
-        .btn-full { width: 100%; padding: 12px; font-size: 16px; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
         .btn-success { background: var(--success); }
         .btn-danger { background: var(--danger); }
+        .btn-warn { background: var(--warn); }
         .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
-
-        #login-error {
-            color: var(--danger);
-            font-size: 13px;
-            margin-top: 10px;
-            display: none;
-            font-weight: bold;
-        }
-
-        #app-container {
-            display: none;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 16px;
-        }
-
-        .header-bar {
-            background: white;
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .header-title h1 {
-            margin: 0;
-            font-size: 20px;
-            color: var(--primary);
-        }
-
-        .print-only-title {
-            display: none;
-        }
-
-        .sync-badge {
-            font-size: 12px;
-            padding: 3px 10px;
-            border-radius: 12px;
-            background: var(--warn-bg);
-            color: var(--warn);
-            display: inline-block;
-            margin-top: 4px;
-            font-weight: 600;
-        }
-
-        .sync-badge.online {
-            background: var(--success-bg);
-            color: var(--success);
-        }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .week-selector-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--primary-light);
-            padding: 6px 10px;
-            border-radius: 8px;
-            border: 1px solid #bfdbfe;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .week-selector-group select {
-            border: 1px solid #93c5fd;
-            background: white;
-            font-weight: bold;
-            color: var(--primary);
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 13px;
-            width: auto;
-        }
-
-        .status-strip {
-            background: white;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-
-        .status-strip-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        .chips-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .emp-chip {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .emp-chip.done {
-            background: var(--success-bg);
-            border-color: #86efac;
-            color: var(--success);
-            font-weight: bold;
-        }
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
-            gap: 16px;
-        }
-
-        @media (max-width: 600px) {
-            .cards-grid { grid-template-columns: 1fr; }
-        }
-
-        .emp-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-
-        .emp-card.locked {
-            opacity: 0.88;
-        }
-
-        .card-header {
-            background: var(--primary-light);
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .emp-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .emp-name {
-            font-weight: bold;
-            font-size: 15px;
-            color: var(--primary);
-        }
-
-        .emp-code-box {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            background: white;
-            padding: 2px 8px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-        }
-
-        .emp-code-box input {
-            width: 55px;
-            border: none;
-            font-weight: bold;
-            text-align: center;
-            font-size: 12px;
-        }
-
-        .hours-badge {
-            font-size: 12px;
-            font-weight: bold;
-            padding: 3px 9px;
-            border-radius: 6px;
-            background: var(--warn-bg);
-            color: var(--warn);
-            border: 1px solid #fcd34d;
-        }
-
-        .hours-badge.complete {
-            background: var(--success-bg);
-            color: var(--success);
-            border-color: #86efac;
-        }
-
-        .done-toggle {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            background: white;
-            padding: 4px 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .done-toggle.checked {
-            background: var(--success);
-            color: white;
-            border-color: var(--success);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        th, td {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 6px 8px;
-            text-align: center;
-        }
-
-        th {
-            background: #f1f5f9;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
+        #app-container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+        .header-bar { background: white; padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+        .header-title h1 { margin: 0; font-size: 20px; color: var(--primary); }
+        .print-only-title { display: none; }
+        .sync-badge { font-size: 12px; padding: 3px 10px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); display: inline-block; margin-top: 4px; font-weight: 600; }
+        .sync-badge.online { background: var(--success-bg); color: var(--success); }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .week-selector-group { display: flex; align-items: center; gap: 6px; background: var(--primary-light); padding: 6px 10px; border-radius: 8px; border: 1px solid #bfdbfe; font-size: 13px; font-weight: 600; }
+        .week-selector-group select { border: 1px solid #93c5fd; background: white; font-weight: bold; color: var(--primary); padding: 5px 8px; border-radius: 6px; font-size: 13px; }
+        .status-strip { background: white; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
+        .status-strip-title { font-size: 13px; font-weight: bold; color: var(--muted); margin-bottom: 8px; }
+        .chips-container { display: flex; flex-wrap: wrap; gap: 8px; }
+        .emp-chip { padding: 5px 12px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .emp-chip.done { background: var(--success-bg); border-color: #86efac; color: var(--success); font-weight: bold; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; }
+        @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+        .emp-card { background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .card-header { background: var(--primary-light); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+        .card-header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+        .card-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px dashed #bfdbfe; }
+        .emp-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .emp-name { font-weight: bold; font-size: 15px; color: var(--primary); }
+        .emp-code-box { display: flex; align-items: center; gap: 4px; font-size: 12px; background: white; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); }
+        .emp-code-box input { width: 55px; border: none; font-weight: bold; text-align: center; font-size: 12px; }
+        .done-toggle { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; cursor: pointer; background: white; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .done-toggle.checked { background: var(--success); color: white; border-color: var(--success); }
+        .done-toggle:disabled { opacity: 0.6; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+        th { background: #f1f5f9; color: var(--muted); font-weight: 600; }
         tr:last-child td { border-bottom: none; }
-
-        .day-cell {
-            text-align: right;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        select.time-select, input[type="text"].note-input {
-            width: 100%;
-            padding: 4px;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
-            font-size: 12px;
-            background: white;
-        }
-
-        select:disabled, input:disabled {
-            background: #f1f5f9;
-            color: #475569;
-            cursor: not-allowed;
-        }
-
+        .day-cell { text-align: right; font-weight: 600; white-space: nowrap; }
+        select.time-select, input[type="text"].note-input { width: 100%; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; background: white; }
+        select:disabled, input:disabled { background: #f1f5f9; color: #475569; cursor: not-allowed; }
         .row-off { background-color: #fafafa; }
         .row-cont { background-color: #fefce8; }
-
-        .card-footer {
-            background: #f8fafc;
-            border-top: 1px solid #e2e8f0;
-            padding: 8px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
+        .row-leave { background-color: var(--danger-bg); }
+        .row-leave select.time-select { color: var(--danger); font-weight: bold; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+        .modal-box { background: white; border-radius: 14px; width: 100%; max-width: 750px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); }
+        .modal-box.small { max-width: 420px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+        .modal-header h3 { margin: 0; color: var(--primary); font-size: 18px; }
+        .report-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+        .report-controls select, .report-controls input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .report-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+        .summary-card { flex: 1; min-width: 160px; background: var(--primary-light); border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 10px; text-align: center; }
+        .summary-card.leave { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+        .summary-card span { display: block; font-size: 12px; color: var(--muted); }
+        .summary-card.leave span { color: var(--danger); }
+        .summary-card strong { font-size: 20px; }
         @media print {
             body { background: white; font-size: 11px; }
-            #login-screen, .no-print, .status-strip, .controls, .done-toggle, .card-footer, .screen-only-title, #sync-status { display: none !important; }
-            #app-container { display: block !important; max-width: 100%; padding: 0; }
-            .header-bar { border: none; border-bottom: 2px solid black; border-radius: 0; padding: 0 0 8px 0; margin-bottom: 12px; justify-content: center; text-align: center; }
-            .print-only-title { display: block !important; margin: 0; font-size: 18px; color: black; font-weight: bold; }
-            .cards-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-            .emp-card {
-                border: 1.5px solid black;
-                border-radius: 0;
-                box-shadow: none;
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-            .card-header {
-                background: #e2e8f0 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-                border-bottom: 1.5px solid black;
-                padding: 5px 8px;
-            }
+            .no-print, .status-strip, .controls, .done-toggle, .card-header-actions, .sync-badge, .header-title h1 { display: none !important; }
+            .print-only-title { display: block !important; text-align: center; font-size: 18px; font-weight: bold; color: black; margin: 0; width: 100%; }
+            #app-container { max-width: 100%; padding: 0; }
+            .header-bar { border: none; border-bottom: 2px solid black; border-radius: 0; padding: 0 0 8px 0; margin-bottom: 12px; justify-content: center; }
+            .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            .emp-card { border: 1.5px solid black; border-radius: 0; box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+            .card-header { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-bottom: 1.5px solid black; padding: 5px 8px; }
             .emp-name { color: black; font-size: 12px; }
             .emp-code-box { border: none; background: transparent; font-weight: bold; }
             .emp-code-box input { border: none; background: transparent; color: black; text-align: right; }
-            .hours-badge { border: 1px solid black; background: white !important; color: black !important; font-size: 10px; padding: 1px 5px; }
-            th, td {
-                border: 1px solid black;
-                padding: 3px 4px;
-                font-size: 10px;
-                color: black;
-            }
-            th {
-                background: #f1f5f9 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            select.time-select, input[type="text"].note-input {
-                border: none;
-                appearance: none;
-                -webkit-appearance: none;
-                background: transparent;
-                color: black;
-                font-weight: bold;
-                text-align: center;
-                padding: 0;
-            }
+            th, td { border: 1px solid black; padding: 3px 4px; font-size: 10px; color: black; }
+            th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            select.time-select, input[type="text"].note-input { border: none; appearance: none; -webkit-appearance: none; background: transparent; color: black; font-weight: bold; text-align: center; padding: 0; }
             input[type="text"].note-input { text-align: right; font-weight: normal; }
+            body.printing-report #app-container { display: none !important; }
+            body.printing-report #monthly-modal { position: static !important; background: white !important; display: block !important; padding: 0 !important; }
+            body.printing-report .modal-box { box-shadow: none !important; max-width: 100% !important; max-height: none !important; padding: 0 !important; }
         }
     </style>
 </head>
+
 <body>
-
-    <div id="login-screen">
-        <div class="login-box">
-            <h2>جدول شيفتات الفريق</h2>
-            <p>أدخل كلمة المرور الموحدة للدخول والتعديل</p>
-            <form id="login-form" onsubmit="handleLogin(event)">
-                <input type="text" id="password-input" placeholder="أدخل كلمة المرور" autocomplete="off" required>
-                <button type="submit" class="btn btn-full">دخول</button>
-            </form>
-            <div id="login-error">كلمة المرور غير صحيحة، حاول مرة أخرى</div>
-        </div>
-    </div>
-
     <div id="app-container">
         <div class="header-bar">
             <div class="header-title">
-                <h1 class="screen-only-title">جدول الحضور والانصراف الأسبوعي (HR)</h1>
-                <h1 class="print-only-title">جدول قسم الهندسيه حضور وانصراف</h1>
+                <h1>جدول الحضور والانصراف الأسبوعي (HR)</h1>
+                <div class="print-only-title">جدول قسم الهندسيه حضور وانصراف</div>
                 <span id="sync-status" class="sync-badge">جاري الاتصال بـ Firebase...</span>
             </div>
 
@@ -462,10 +116,10 @@
                     <label for="week-select">الأسبوع (يبدأ الأحد):</label>
                     <select id="week-select" onchange="changeWeekSelect()"></select>
                 </div>
-                <button class="btn btn-outline" onclick="copyPreviousWeek()">📋 نسخ الأسبوع السابق</button>
+                <button class="btn btn-warn" onclick="openMonthlyReport()">📊 التقرير الشهري</button>
                 <button id="lock-btn" class="btn btn-outline" onclick="toggleLock()">🔓 مفتوح للتعديل</button>
                 <button class="btn btn-success" onclick="exportCSV()">📥 تصدير Excel</button>
-                <button class="btn" onclick="window.print()">🖨️ طباعة / PDF</button>
+                <button class="btn" onclick="printWeekly()">🖨️ طباعة / PDF</button>
             </div>
         </div>
 
@@ -477,9 +131,42 @@
         <div class="cards-grid" id="cards-grid"></div>
     </div>
 
+    <!-- نافذة نسخ أسبوع مخصص للموظف -->
+    <div id="copy-modal" class="modal-overlay no-print">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3 id="copy-modal-title">نسخ شيفتات لموظف</h3>
+                <button class="btn btn-outline btn-sm" onclick="closeCopyModal()">✖ إغلاق</button>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:0;">اختر الأسبوع الذي تريد نسخ مواعيده لهذا الموظف فقط:</p>
+            <select id="copy-source-week" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:14px; margin-bottom:16px;"></select>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeCopyModal()">إلغاء</button>
+                <button class="btn btn-success" onclick="confirmEmployeeCopy()">📋 تنفيذ النسخ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التقرير الشهري الفردي -->
+    <div id="monthly-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header no-print">
+                <h3>📊 التقرير الشهري التفصيلي للموظف</h3>
+                <button class="btn btn-outline btn-sm" onclick="closeMonthlyReport()">✖ إغلاق</button>
+            </div>
+            <div class="report-controls no-print">
+                <select id="report-emp-select" onchange="generateMonthlyReport()"></select>
+                <input type="month" id="report-month-input" onchange="generateMonthlyReport()">
+                <button class="btn btn-success" onclick="exportMonthlyCSV()">📥 تصدير Excel شهري</button>
+                <button class="btn" onclick="printMonthlyReport()">🖨️ طباعة التقرير</button>
+            </div>
+            <div id="monthly-report-content"></div>
+        </div>
+    </div>
+
     <script>
-        var UNIFIED_PASSWORD = "modern12345";
-        var DB_URL = "https://modern-43a45-default-rtdb.firebaseio.com";
+        var ADMIN_PASSWORD = "mti12345";
+        var DB_URL = "https://firebaseio.com";
 
         var EMPLOYEES = [
             { id: "emp1", name: "عاطف احمد حسين مسعود", code: "17" },
@@ -495,7 +182,7 @@
         var DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
         var TIME_OPTIONS = [
-            "", "مستمر",
+            "", "إجازة", "مستمر",
             "00:00", "01:00", "02:00", "03:00", "04:00", "05:00",
             "06:00", "07:00", "08:00", "09:00", "10:00", "11:00",
             "12:00", "13:00", "14:00", "15:00", "16:00", "17:00",
@@ -504,43 +191,20 @@
 
         var currentWeekStart = "";
         var weekData = { locked: false, employees: {} };
+        var empPasswords = {};
+        var unlockedEmpIds = {};
+        var adminUnlocked = false;
+        var copyTargetEmpId = null;
         var pollTimer = null;
 
-        function normalizeTimeVal(val) {
-            if (!val || val === "مستمر") return val || "";
-            if (val.length === 8 && val.indexOf(":") === 2) {
+        function cleanTimeStr(val) {
+            if (!val) return "";
+            if (val === "مستمر" || val === "إجازة") return val;
+            if (val.length === 8 && val.indexOf(":") !== -1) {
                 return val.substring(0, 5);
             }
             return val;
         }
-
-        function handleLogin(e) {
-            if (e) e.preventDefault();
-            var inputVal = document.getElementById("password-input").value.trim();
-            if (inputVal.toLowerCase() === UNIFIED_PASSWORD.toLowerCase()) {
-                sessionStorage.setItem("team_auth_ok", "1");
-                unlockApp();
-            } else {
-                var err = document.getElementById("login-error");
-                err.style.display = "block";
-                document.getElementById("password-input").value = "";
-                document.getElementById("password-input").focus();
-            }
-        }
-
-        function unlockApp() {
-            document.getElementById("login-screen").style.display = "none";
-            document.getElementById("app-container").style.display = "block";
-            initApp();
-        }
-
-        window.addEventListener("DOMContentLoaded", function() {
-            if (sessionStorage.getItem("team_auth_ok") === "1") {
-                unlockApp();
-            } else {
-                document.getElementById("password-input").focus();
-            }
-        });
 
         function formatDateISO(d) {
             var y = d.getFullYear();
@@ -567,28 +231,28 @@
             return now;
         }
 
-        function populateWeekDropdown() {
-            var select = document.getElementById("week-select");
+        function buildWeekOptionsHtml() {
             var currentSun = getCurrentSundayDate();
-            var currentSunKey = formatDateISO(currentSun);
-            var optionsHtml = "";
-
-            for (var offset = -8; offset <= 4; offset++) {
+            var html = "";
+            for (var offset = -12; offset <= 6; offset++) {
                 var sun = new Date(currentSun);
                 sun.setDate(currentSun.getDate() + (offset * 7));
                 var sat = new Date(sun);
                 sat.setDate(sun.getDate() + 6);
-
                 var key = formatDateISO(sun);
                 var label = "الأحد " + formatDateShort(sun) + " إلى السبت " + formatDateShort(sat);
                 if (offset === 0) label += " (الأسبوع الحالي)";
                 if (offset === 1) label += " (الأسبوع القادم)";
                 if (offset === -1) label += " (الأسبوع الماضي)";
-
-                optionsHtml += '<option value="' + key + '">' + label + '</option>';
+                html += '<option value="' + key + '">' + label + '</option>';
             }
+            return html;
+        }
 
-            select.innerHTML = optionsHtml;
+        function populateWeekDropdown() {
+            var select = document.getElementById("week-select");
+            select.innerHTML = buildWeekOptionsHtml();
+            var currentSunKey = formatDateISO(getCurrentSundayDate());
             var savedDate = localStorage.getItem("last_selected_week");
             if (savedDate && select.querySelector('option[value="' + savedDate + '"]')) {
                 currentWeekStart = savedDate;
@@ -598,19 +262,105 @@
             select.value = currentWeekStart;
         }
 
-        function initApp() {
+        window.addEventListener("DOMContentLoaded", function() {
             populateWeekDropdown();
+            loadPasswords();
             loadWeekData(currentWeekStart);
             if (pollTimer) clearInterval(pollTimer);
             pollTimer = setInterval(function() {
                 fetchFromFirebase(currentWeekStart, true);
+                loadPasswords();
             }, 8000);
-        }
+        });
 
         function changeWeekSelect() {
             currentWeekStart = document.getElementById("week-select").value;
             localStorage.setItem("last_selected_week", currentWeekStart);
             loadWeekData(currentWeekStart);
+        }
+
+        function loadPasswords() {
+            var localPwd = localStorage.getItem("emp_passwords_cache");
+            if (localPwd) {
+                try { empPasswords = JSON.parse(localPwd); } catch (e) {}
+            }
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", DB_URL + "/passwords.json", true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    try {
+                        var remotePwd = JSON.parse(xhr.responseText);
+                        if (remotePwd && typeof remotePwd === "object") {
+                            empPasswords = remotePwd;
+                            localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
+                            renderApp();
+                        }
+                    } catch (e) {}
+                }
+            };
+            xhr.send();
+        }
+
+        function savePasswords() {
+            localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
+            var xhr = new XMLHttpRequest();
+            xhr.open("PUT", DB_URL + "/passwords.json", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.send(JSON.stringify(empPasswords));
+        }
+
+        function handleEmpAuth(empId) {
+            var empName = "";
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                if (EMPLOYEES[i].id === empId) empName = EMPLOYEES[i].name;
+            }
+
+            if (unlockedEmpIds[empId] || adminUnlocked) {
+                delete unlockedEmpIds[empId];
+                renderApp();
+                return;
+            }
+
+            var existingPass = empPasswords[empId];
+            if (!existingPass) {
+                var newPass = prompt("تعيين كلمة مرور جديدة لـ (" + empName + "):\nاكتب كلمة المرور التي تريدها لنفسك:");
+                if (!newPass || newPass.trim().length < 3) {
+                    if (newPass !== null) alert("يجب أن تكون كلمة المرور 3 أحرف أو أرقام على الأقل.");
+                    return;
+                }
+                empPasswords[empId] = newPass.trim();
+                unlockedEmpIds[empId] = true;
+                savePasswords();
+                renderApp();
+                alert("تم حفظ كلمة المرور بنجاح وفتح جدولك للتعديل!");
+            } else {
+                var entered = prompt("أدخل كلمة المرور الخاصة بـ (" + empName + "):");
+                if (entered === null) return;
+                if (entered.trim() === existingPass || entered.trim().toLowerCase() === ADMIN_PASSWORD.toLowerCase()) {
+                    if (entered.trim().toLowerCase() === ADMIN_PASSWORD.toLowerCase()) {
+                        adminUnlocked = true;
+                    }
+                    unlockedEmpIds[empId] = true;
+                    renderApp();
+                } else {
+                    alert("كلمة المرور غير صحيحة!");
+                }
+            }
+        }
+
+        function resetEmpPassword(empId) {
+            var adminInput = prompt("أدخل كلمة المرور الإدارية لتصفير باسورد الموظف:");
+            if (adminInput === null) return;
+            if (adminInput.trim().toLowerCase() === ADMIN_PASSWORD.toLowerCase()) {
+                adminUnlocked = true;
+                delete empPasswords[empId];
+                delete unlockedEmpIds[empId];
+                savePasswords();
+                renderApp();
+                alert("تم مسح كلمة مرور الموظف بنجاح. يمكنه الآن تعيين كلمة مرور جديدة.");
+            } else {
+                alert("كلمة المرور الإدارية غير صحيحة!");
+            }
         }
 
         function createEmptyWeekStructure() {
@@ -621,38 +371,27 @@
                 for (var d = 0; d < 7; d++) {
                     days.push({ in: "", out: "", note: "" });
                 }
-                data.employees[emp.id] = {
-                    code: emp.code,
-                    done: false,
-                    days: days
-                };
+                data.employees[emp.id] = { code: emp.code, done: false, days: days };
             }
             return data;
         }
 
         function ensureAllEmployeesExist() {
-            if (!weekData || typeof weekData !== "object") {
-                weekData = createEmptyWeekStructure();
-            }
+            if (!weekData || typeof weekData !== "object") weekData = createEmptyWeekStructure();
             if (!weekData.employees) weekData.employees = {};
             for (var i = 0; i < EMPLOYEES.length; i++) {
                 var emp = EMPLOYEES[i];
                 if (!weekData.employees[emp.id]) {
                     var days = [];
-                    for (var d = 0; d < 7; d++) {
-                        days.push({ in: "", out: "", note: "" });
-                    }
-                    weekData.employees[emp.id] = {
-                        code: emp.code,
-                        done: false,
-                        days: days
-                    };
-                } else if (weekData.employees[emp.id].days) {
+                    for (var d = 0; d < 7; d++) days.push({ in: "", out: "", note: "" });
+                    weekData.employees[emp.id] = { code: emp.code, done: false, days: days };
+                } else {
                     for (var k = 0; k < 7; k++) {
-                        if (weekData.employees[emp.id].days[k]) {
-                            weekData.employees[emp.id].days[k].in = normalizeTimeVal(weekData.employees[emp.id].days[k].in);
-                            weekData.employees[emp.id].days[k].out = normalizeTimeVal(weekData.employees[emp.id].days[k].out);
+                        if (!weekData.employees[emp.id].days[k]) {
+                            weekData.employees[emp.id].days[k] = { in: "", out: "", note: "" };
                         }
+                        weekData.employees[emp.id].days[k].in = cleanTimeStr(weekData.employees[emp.id].days[k].in);
+                        weekData.employees[emp.id].days[k].out = cleanTimeStr(weekData.employees[emp.id].days[k].out);
                     }
                 }
             }
@@ -662,11 +401,8 @@
             var badge = document.getElementById("sync-status");
             if (!badge) return;
             badge.textContent = text;
-            if (isOnline) {
-                badge.classList.add("online");
-            } else {
-                badge.classList.remove("online");
-            }
+            if (isOnline) badge.classList.add("online");
+            else badge.classList.remove("online");
         }
 
         function fetchFromFirebase(weekKey, isBackground) {
@@ -712,16 +448,12 @@
             xhr.setRequestHeader("Content-Type", "application/json");
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
-                    if (xhr.status === 200) {
-                        setSyncBadge(true, "تم الحفظ سحابياً 🟢");
-                    } else {
-                        setSyncBadge(false, "محفوظ محلياً (فشل الحفظ السحابي)");
-                    }
+                    if (xhr.status === 200) setSyncBadge(true, "تم الحفظ سحابياً 🟢");
+                    else setSyncBadge(false, "محفوظ محلياً (فشل الحفظ السحابي)");
                 }
             };
             xhr.send(JSON.stringify(weekData));
         }
-
         function getFormattedDates(startStr) {
             var parts = startStr.split("-");
             var base = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -734,62 +466,27 @@
             return result;
         }
 
-        function parseTimeToHours(timeStr) {
-            if (!timeStr || timeStr === "مستمر") return null;
-            if (timeStr === "23:59" || timeStr === "23:59:00") return 24;
-            var parts = timeStr.split(":");
-            var h = parseInt(parts[0], 10) || 0;
-            var m = parseInt(parts[1], 10) || 0;
-            return h + (m / 60);
-        }
-
-        function calculateEmployeeHours(days) {
-            var total = 0;
-            var workDays = 0;
-            var hasUnclosedCont = false;
-
-            for (var i = 0; i < days.length; i++) {
-                var tIn = days[i].in;
-                var tOut = days[i].out;
-
-                if (!tIn && !tOut) continue;
-                workDays++;
-
-                if (tIn !== "مستمر" && tOut === "مستمر") {
-                    var hStart = parseTimeToHours(tIn);
-                    if (hStart !== null) total += (24 - hStart);
-                    if (i === days.length - 1 || days[i + 1].in !== "مستمر") {
-                        hasUnclosedCont = true;
-                    }
-                } else if (tIn === "مستمر" && tOut !== "مستمر") {
-                    var hEnd = parseTimeToHours(tOut);
-                    if (hEnd !== null) total += hEnd;
-                } else if (tIn === "مستمر" && tOut === "مستمر") {
-                    total += 24;
-                } else {
-                    var s = parseTimeToHours(tIn);
-                    var e = parseTimeToHours(tOut);
-                    if (s !== null && e !== null) {
-                        if (e >= s) {
-                            total += (e - s);
-                        } else {
-                            total += ((24 - s) + e);
-                        }
-                    }
-                }
-            }
-
-            return {
-                hours: Math.round(total * 10) / 10,
-                workDays: workDays,
-                hasUnclosedCont: hasUnclosedCont
-            };
+        function canEditEmployee(empId) {
+            if (weekData.locked) return false;
+            return !!(unlockedEmpIds[empId] || adminUnlocked);
         }
 
         function updateTime(empId, dayIdx, field, value) {
-            if (weekData.locked) return;
+            if (!canEditEmployee(empId)) return;
             var empDays = weekData.employees[empId].days;
             empDays[dayIdx][field] = value;
+
+            if (value === "إجازة") {
+                empDays[dayIdx].in = "إجازة";
+                empDays[dayIdx].out = "إجازة";
+                if (empDays[dayIdx].note.indexOf("صباح اليوم التالي") !== -1) empDays[dayIdx].note = "";
+                saveWeekData();
+                renderApp();
+                return;
+            } else {
+                if (field === "in" && empDays[dayIdx].out === "إجازة") empDays[dayIdx].out = "";
+                if (field === "out" && empDays[dayIdx].in === "إجازة") empDays[dayIdx].in = "";
+            }
 
             if (field === "out" && value === "مستمر" && dayIdx < 6) {
                 empDays[dayIdx + 1].in = "مستمر";
@@ -797,7 +494,7 @@
 
             var tIn = empDays[dayIdx].in;
             var tOut = empDays[dayIdx].out;
-            if (tIn && tOut && tIn !== "مستمر" && tOut !== "مستمر") {
+            if (tIn && tOut && tIn !== "مستمر" && tOut !== "مستمر" && tIn !== "إجازة" && tOut !== "إجازة") {
                 var hIn = parseInt(tIn.split(":")[0], 10);
                 var hOut = parseInt(tOut.split(":")[0], 10);
                 if (hOut < hIn && hOut > 0) {
@@ -814,83 +511,112 @@
         }
 
         function updateNote(empId, dayIdx, value) {
-            if (weekData.locked) return;
+            if (!canEditEmployee(empId)) return;
             weekData.employees[empId].days[dayIdx].note = value;
             saveWeekData();
         }
 
         function updateCode(empId, value) {
-            if (weekData.locked) return;
+            if (!canEditEmployee(empId)) return;
             weekData.employees[empId].code = value;
             saveWeekData();
         }
 
         function toggleDone(empId) {
-            if (weekData.locked) return;
+            if (!canEditEmployee(empId)) return;
             weekData.employees[empId].done = !weekData.employees[empId].done;
             saveWeekData();
             renderApp();
         }
 
         function toggleLock() {
+            if (!adminUnlocked) {
+                var pwd = prompt("أدخل كلمة المرور الإدارية لقفل أو فتح الأسبوع:");
+                if (pwd === null) return;
+                if (pwd.trim().toLowerCase() !== ADMIN_PASSWORD.toLowerCase()) {
+                    alert("كلمة المرور الإدارية غير صحيحة!");
+                    return;
+                }
+                adminUnlocked = true;
+            }
             weekData.locked = !weekData.locked;
             saveWeekData();
             renderApp();
         }
 
-        function applyCopiedWeek(parsed) {
+        function openCopyModal(empId) {
+            if (!canEditEmployee(empId)) return;
+            copyTargetEmpId = empId;
+            var empName = "";
             for (var i = 0; i < EMPLOYEES.length; i++) {
-                var emp = EMPLOYEES[i];
-                if (parsed.employees && parsed.employees[emp.id]) {
-                    var copiedDays = JSON.parse(JSON.stringify(parsed.employees[emp.id].days));
-                    for (var k = 0; k < copiedDays.length; k++) {
-                        copiedDays[k].in = normalizeTimeVal(copiedDays[k].in);
-                        copiedDays[k].out = normalizeTimeVal(copiedDays[k].out);
-                    }
-                    weekData.employees[emp.id].days = copiedDays;
-                    weekData.employees[emp.id].done = false;
-                }
+                if (EMPLOYEES[i].id === empId) empName = EMPLOYEES[i].name;
             }
-            saveWeekData();
-            renderApp();
-            alert("تم نسخ شيفتات الأسبوع السابق بنجاح على تواريخ هذا الأسبوع!");
+            document.getElementById("copy-modal-title").textContent = "نسخ شيفتات: " + empName;
+            var sel = document.getElementById("copy-source-week");
+            sel.innerHTML = buildWeekOptionsHtml();
+            document.getElementById("copy-modal").style.display = "flex";
         }
 
-        function copyPreviousWeek() {
-            if (weekData.locked) return alert("الأسبوع مقفول حالياً، افتح القفل أولاً.");
-            var parts = currentWeekStart.split("-");
-            var prev = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-            prev.setDate(prev.getDate() - 7);
-            var prevKey = formatDateISO(prev);
+        function closeCopyModal() {
+            document.getElementById("copy-modal").style.display = "none";
+            copyTargetEmpId = null;
+        }
 
-            if (!confirm("هل تريد نسخ شيفتات الأسبوع السابق (" + prevKey + ") إلى هذا الأسبوع؟")) return;
+        function confirmEmployeeCopy() {
+            if (!copyTargetEmpId) return;
+            var sourceWeek = document.getElementById("copy-source-week").value;
+            if (sourceWeek === currentWeekStart) {
+                alert("اختر أسبوعاً مختلفاً عن الأسبوع الحالي.");
+                return;
+            }
+            var targetId = copyTargetEmpId;
 
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", DB_URL + "/schedules/" + prevKey + ".json", true);
+            xhr.open("GET", DB_URL + "/schedules/" + sourceWeek + "/employees/" + targetId + ".json", true);
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
                     if (xhr.status === 200 && xhr.responseText && xhr.responseText !== "null") {
                         try {
-                            var remotePrev = JSON.parse(xhr.responseText);
-                            if (remotePrev && remotePrev.employees) {
-                                applyCopiedWeek(remotePrev);
+                            var remoteEmp = JSON.parse(xhr.responseText);
+                            if (remoteEmp && remoteEmp.days) {
+                                applySingleEmployeeCopy(targetId, remoteEmp.days);
                                 return;
                             }
                         } catch (e) {}
                     }
-                    var prevRaw = localStorage.getItem("week_schedule_" + prevKey);
-                    if (prevRaw) {
-                        applyCopiedWeek(JSON.parse(prevRaw));
-                    } else {
-                        alert("لا توجد بيانات محفوظة للأسبوع السابق (" + prevKey + ")");
+                    var localRaw = localStorage.getItem("week_schedule_" + sourceWeek);
+                    if (localRaw) {
+                        var parsed = JSON.parse(localRaw);
+                        if (parsed.employees && parsed.employees[targetId]) {
+                            applySingleEmployeeCopy(targetId, parsed.employees[targetId].days);
+                            return;
+                        }
                     }
+                    alert("لا توجد بيانات محفوظة لهذا الموظف في الأسبوع المختار (" + sourceWeek + ").");
                 }
             };
             xhr.send();
         }
 
+        function applySingleEmployeeCopy(empId, sourceDays) {
+            var copiedDays = [];
+            for (var i = 0; i < 7; i++) {
+                var d = sourceDays[i] || { in: "", out: "", note: "" };
+                copiedDays.push({
+                    in: cleanTimeStr(d.in),
+                    out: cleanTimeStr(d.out),
+                    note: d.note || ""
+                });
+            }
+            weekData.employees[empId].days = copiedDays;
+            weekData.employees[empId].done = false;
+            saveWeekData();
+            closeCopyModal();
+            renderApp();
+            alert("تم نسخ شيفتات الموظف بنجاح!");
+        }
         function renderTimeOptions(selectedVal) {
-            var cleanVal = normalizeTimeVal(selectedVal);
+            var cleanVal = cleanTimeStr(selectedVal);
             var html = "";
             for (var i = 0; i < TIME_OPTIONS.length; i++) {
                 var opt = TIME_OPTIONS[i];
@@ -905,7 +631,7 @@
             var dates = getFormattedDates(currentWeekStart);
             var lockBtn = document.getElementById("lock-btn");
             if (weekData.locked) {
-                lockBtn.innerHTML = "🔒 مقفول (اضغط للفتح)";
+                lockBtn.innerHTML = "🔒 الأسبوع مقفول (اضغط للفتح)";
                 lockBtn.className = "btn btn-danger";
             } else {
                 lockBtn.innerHTML = "🔓 مفتوح للتعديل";
@@ -917,12 +643,11 @@
                 var emp = EMPLOYEES[i];
                 var empState = weekData.employees[emp.id];
                 var isDone = empState && empState.done;
-                var stats = calculateEmployeeHours(empState.days);
                 var nameParts = emp.name.split(" ");
                 var shortName = nameParts[0] + " " + (nameParts[1] || "");
 
                 chipsHtml += '<div class="emp-chip ' + (isDone ? 'done' : '') + '" onclick="document.getElementById(\'card-' + emp.id + '\').scrollIntoView({behavior:\'smooth\'})">' +
-                    (isDone ? '✅' : '⏳') + ' ' + shortName + ' (' + stats.hours + ' س)' +
+                    (isDone ? '✅' : '⏳') + ' ' + shortName +
                 '</div>';
             }
             document.getElementById("status-chips").innerHTML = chipsHtml;
@@ -931,17 +656,34 @@
             for (var j = 0; j < EMPLOYEES.length; j++) {
                 var empObj = EMPLOYEES[j];
                 var state = weekData.employees[empObj.id];
-                var disabledAttr = weekData.locked ? "disabled" : "";
-                var empStats = calculateEmployeeHours(state.days);
-                var isComplete40 = (empStats.hours === 40 && !empStats.hasUnclosedCont);
+                var editable = canEditEmployee(empObj.id);
+                var disabledAttr = editable ? "" : "disabled";
+                var hasPass = !!empPasswords[empObj.id];
+
+                var authBtnText = "";
+                var authBtnClass = "btn btn-sm ";
+                if (weekData.locked) {
+                    authBtnText = "🔒 مغلق إدارياً";
+                    authBtnClass += "btn-outline";
+                } else if (editable) {
+                    authBtnText = "🔓 مفتوح (اضغط للقفل)";
+                    authBtnClass += "btn-success";
+                } else if (!hasPass) {
+                    authBtnText = "🔑 تعيين باسورد للتعديل";
+                    authBtnClass += "btn-warn";
+                } else {
+                    authBtnText = "🔒 افتح بباسوردك للتعديل";
+                    authBtnClass += "btn-outline";
+                }
 
                 var rowsHtml = "";
                 for (var idx = 0; idx < 7; idx++) {
                     var dateStr = dates[idx];
                     var dayObj = state.days[idx];
+                    var isLeave = dayObj.in === "إجازة" || dayObj.out === "إجازة";
                     var isCont = dayObj.in === "مستمر" || dayObj.out === "مستمر";
                     var isOff = !dayObj.in && !dayObj.out;
-                    var rowClass = isCont ? "row-cont" : (isOff ? "row-off" : "");
+                    var rowClass = isLeave ? "row-leave" : (isCont ? "row-cont" : (isOff ? "row-off" : ""));
                     var safeNote = (dayObj.note || "").replace(/"/g, "&quot;");
 
                     rowsHtml += '<tr class="' + rowClass + '">' +
@@ -953,21 +695,26 @@
                 }
 
                 var safeCode = (state.code || "").replace(/"/g, "&quot;");
-                var hoursText = empStats.hasUnclosedCont ? (empStats.hours + " س (مستمر ناقص)") : (empStats.hours + " ساعة");
 
-                cardsHtml += '<div class="emp-card ' + (weekData.locked ? 'locked' : '') + '" id="card-' + empObj.id + '">' +
+                cardsHtml += '<div class="emp-card" id="card-' + empObj.id + '">' +
                     '<div class="card-header">' +
-                        '<div class="emp-info">' +
-                            '<span class="emp-name">' + empObj.name + '</span>' +
-                            '<div class="emp-code-box">' +
-                                '<span>كود:</span>' +
-                                '<input type="text" ' + disabledAttr + ' value="' + safeCode + '" onchange="updateCode(\'' + empObj.id + '\', this.value)">' +
+                        '<div class="card-header-top">' +
+                            '<div class="emp-info">' +
+                                '<span class="emp-name">' + empObj.name + '</span>' +
+                                '<div class="emp-code-box">' +
+                                    '<span>كود:</span>' +
+                                    '<input type="text" ' + disabledAttr + ' value="' + safeCode + '" onchange="updateCode(\'' + empObj.id + '\', this.value)">' +
+                                '</div>' +
                             '</div>' +
-                            '<span class="hours-badge ' + (isComplete40 ? 'complete' : '') + '">' + (isComplete40 ? '✅ ' : '⏱️ ') + hoursText + '</span>' +
+                            '<button class="done-toggle ' + (state.done ? 'checked' : '') + '" ' + disabledAttr + ' onclick="toggleDone(\'' + empObj.id + '\')">' +
+                                (state.done ? '✅ تم الانتهاء' : '⬜ علم عند الانتهاء') +
+                            '</button>' +
                         '</div>' +
-                        '<button class="done-toggle ' + (state.done ? 'checked' : '') + '" ' + disabledAttr + ' onclick="toggleDone(\'' + empObj.id + '\')">' +
-                            (state.done ? '✅ تم الانتهاء' : '⬜ علم عند الانتهاء') +
-                        '</button>' +
+                        '<div class="card-header-actions">' +
+                            '<button class="' + authBtnClass + '" ' + (weekData.locked ? 'disabled' : '') + ' onclick="handleEmpAuth(\'' + empObj.id + '\')">' + authBtnText + '</button>' +
+                            (editable ? '<button class="btn btn-sm btn-outline" onclick="openCopyModal(\'' + empObj.id + '\')">📋 نسخ من أسبوع...</button>' : '') +
+                            (hasPass ? '<button class="btn btn-sm btn-outline" title="تصفير الباسورد (للإدارة)" onclick="resetEmpPassword(\'' + empObj.id + '\')">🔄</button>' : '') +
+                        '</div>' +
                     '</div>' +
                     '<table>' +
                         '<thead>' +
@@ -980,25 +727,23 @@
                         '</thead>' +
                         '<tbody>' + rowsHtml + '</tbody>' +
                     '</table>' +
-                    '<div class="card-footer">' +
-                        '<span>أيام العمل: ' + empStats.workDays + ' أيام</span>' +
-                        '<span>إجمالي الساعات: ' + empStats.hours + ' ساعة</span>' +
-                    '</div>' +
                 '</div>';
             }
 
             document.getElementById("cards-grid").innerHTML = cardsHtml;
         }
+        function printWeekly() {
+            document.body.classList.remove("printing-report");
+            window.print();
+        }
 
         function exportCSV() {
             var dates = getFormattedDates(currentWeekStart);
-            var csvRows = [];
-
+            var csvRows = ['"جدول قسم الهندسيه حضور وانصراف",,,'];
             for (var i = 0; i < EMPLOYEES.length; i++) {
                 var emp = EMPLOYEES[i];
                 var empState = weekData.employees[emp.id];
-                var stats = calculateEmployeeHours(empState.days);
-                csvRows.push('"' + emp.name + '    كود: ' + empState.code + '    (إجمالي الساعات: ' + stats.hours + ')",,,');
+                csvRows.push('"' + emp.name + '    كود: ' + empState.code + '",,,');
                 csvRows.push('"اليوم","ساعة الحضور","ساعة الانصراف","ملاحظات"');
                 for (var idx = 0; idx < 7; idx++) {
                     var d = empState.days[idx];
@@ -1006,16 +751,218 @@
                 }
                 csvRows.push(',,,');
             }
-
             var bom = "\uFEFF";
             var blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
             var url = URL.createObjectURL(blob);
             var a = document.createElement("a");
             a.href = url;
-            a.download = "HR_Schedule_" + currentWeekStart + ".csv";
+            a.download = "HR_Weekly_" + currentWeekStart + ".csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function parseTimeToHours(timeStr) {
+            var clean = cleanTimeStr(timeStr);
+            if (!clean || clean === "مستمر" || clean === "إجازة") return null;
+            if (clean === "23:59") return 24;
+            var parts = clean.split(":");
+            var h = parseInt(parts[0], 10) || 0;
+            var m = parseInt(parts[1], 10) || 0;
+            return h + (m / 60);
+        }
+
+        function calcDayHours(tIn, tOut) {
+            var cIn = cleanTimeStr(tIn);
+            var cOut = cleanTimeStr(tOut);
+            if (!cIn && !cOut) return 0;
+            if (cIn === "إجازة" || cOut === "إجازة") return 0;
+            if (cIn !== "مستمر" && cOut === "مستمر") {
+                var s1 = parseTimeToHours(cIn);
+                return s1 !== null ? (24 - s1) : 0;
+            }
+            if (cIn === "مستمر" && cOut !== "مستمر") {
+                var e1 = parseTimeToHours(cOut);
+                return e1 !== null ? e1 : 0;
+            }
+            if (cIn === "مستمر" && cOut === "مستمر") return 24;
+            var s = parseTimeToHours(cIn);
+            var e = parseTimeToHours(cOut);
+            if (s !== null && e !== null) {
+                return e >= s ? (e - s) : ((24 - s) + e);
+            }
+            return 0;
+        }
+
+        var lastMonthlyExportRows = [];
+
+        function openMonthlyReport() {
+            var empSel = document.getElementById("report-emp-select");
+            var empHtml = "";
+            for (var i = 0; i < EMPLOYEES.length; i++) {
+                empHtml += '<option value="' + EMPLOYEES[i].id + '">' + EMPLOYEES[i].name + '</option>';
+            }
+            empSel.innerHTML = empHtml;
+
+            var monthInp = document.getElementById("report-month-input");
+            if (!monthInp.value) {
+                var now = new Date();
+                var m = String(now.getMonth() + 1);
+                if (m.length < 2) m = "0" + m;
+                monthInp.value = now.getFullYear() + "-" + m;
+            }
+            document.getElementById("monthly-modal").style.display = "flex";
+            generateMonthlyReport();
+        }
+
+        function closeMonthlyReport() {
+            document.getElementById("monthly-modal").style.display = "none";
+            document.body.classList.remove("printing-report");
+        }
+        function generateMonthlyReport() {
+            var empId = document.getElementById("report-emp-select").value;
+            var monthVal = document.getElementById("report-month-input").value;
+            if (!empId || !monthVal) return;
+
+            var contentDiv = document.getElementById("monthly-report-content");
+            contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">جاري تجميع بيانات الشهر من السحابة...</p>';
+
+            var parts = monthVal.split("-");
+            var year = parseInt(parts[0], 10);
+            var monthIdx = parseInt(parts[1], 10) - 1;
+            var daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+            var neededWeeks = {};
+            for (var d = 1; d <= daysInMonth; d++) {
+                var dt = new Date(year, monthIdx, d, 12, 0, 0);
+                var sun = new Date(dt);
+                sun.setDate(dt.getDate() - dt.getDay());
+                neededWeeks[formatDateISO(sun)] = true;
+            }
+
+            var weekKeys = Object.keys(neededWeeks);
+            var schedulesMap = {};
+            var completed = 0;
+
+            function onAllWeeksFetched() {
+                var empObj = null;
+                for (var i = 0; i < EMPLOYEES.length; i++) {
+                    if (EMPLOYEES[i].id === empId) empObj = EMPLOYEES[i];
+                }
+
+                var totalHours = 0;
+                var totalLeaves = 0;
+                var rowsHtml = "";
+                var empCode = empObj.code;
+                lastMonthlyExportRows = [];
+
+                for (var dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+                    var curDate = new Date(year, monthIdx, dayNum, 12, 0, 0);
+                    var dayOfWeek = curDate.getDay();
+                    var sunDate = new Date(curDate);
+                    sunDate.setDate(curDate.getDate() - dayOfWeek);
+                    var wKey = formatDateISO(sunDate);
+
+                    var dayRecord = { in: "", out: "", note: "" };
+                    if (schedulesMap[wKey] && schedulesMap[wKey].employees && schedulesMap[wKey].employees[empId]) {
+                        var eData = schedulesMap[wKey].employees[empId];
+                        if (eData.code) empCode = eData.code;
+                        if (eData.days && eData.days[dayOfWeek]) {
+                            dayRecord = eData.days[dayOfWeek];
+                        }
+                    }
+
+                    var cIn = cleanTimeStr(dayRecord.in);
+                    var cOut = cleanTimeStr(dayRecord.out);
+                    var isLeave = (cIn === "إجازة" || cOut === "إجازة");
+                    var dayHrs = calcDayHours(cIn, cOut);
+
+                    if (isLeave) totalLeaves++;
+                    totalHours += dayHrs;
+
+                    var dateLabel = DAYS_AR[dayOfWeek] + " " + formatDateShort(curDate);
+                    var hrsLabel = isLeave ? "إجازة" : (dayHrs > 0 ? (Math.round(dayHrs * 10) / 10) + " س" : "-");
+                    var trClass = isLeave ? "row-leave" : "";
+
+                    rowsHtml += '<tr class="' + trClass + '">' +
+                        '<td class="day-cell">' + dateLabel + '</td>' +
+                        '<td>' + (cIn || "---") + '</td>' +
+                        '<td>' + (cOut || "---") + '</td>' +
+                        '<td>' + hrsLabel + '</td>' +
+                        '<td>' + (dayRecord.note || "-") + '</td>' +
+                    '</tr>';
+
+                    lastMonthlyExportRows.push([dateLabel, cIn || "", cOut || "", hrsLabel, dayRecord.note || ""]);
+                }
+
+                totalHours = Math.round(totalHours * 10) / 10;
+
+                var html = '<div style="text-align:center; margin-bottom:12px;">' +
+                    '<h3 style="margin:0 0 4px; color:var(--primary);">تقرير حضور وانصراف شهري - ' + monthVal + '</h3>' +
+                    '<div style="font-size:14px; font-weight:bold;">الموظف: ' + empObj.name + ' (كود: ' + (empCode || 'بدون') + ')</div>' +
+                '</div>' +
+                '<div class="report-summary">' +
+                    '<div class="summary-card"><span>إجمالي ساعات العمل خلال الشهر</span><strong>' + totalHours + ' ساعة</strong></div>' +
+                    '<div class="summary-card leave"><span>إجمالي أيام الإجازة</span><strong>' + totalLeaves + ' يوم</strong></div>' +
+                '</div>' +
+                '<table>' +
+                    '<thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الساعات</th><th>ملاحظات</th></tr></thead>' +
+                    '<tbody>' + rowsHtml + '</tbody>' +
+                '</table>';
+
+                contentDiv.innerHTML = html;
+            }
+
+            for (var w = 0; w < weekKeys.length; w++) {
+                (function(wk) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open("GET", DB_URL + "/schedules/" + wk + ".json", true);
+                    xhr.onreadystatechange = function() {
+                        if (xhr.readyState === 4) {
+                            if (xhr.status === 200 && xhr.responseText && xhr.responseText !== "null") {
+                                try { schedulesMap[wk] = JSON.parse(xhr.responseText); } catch (e) {}
+                            }
+                            if (!schedulesMap[wk]) {
+                                var loc = localStorage.getItem("week_schedule_" + wk);
+                                if (loc) schedulesMap[wk] = JSON.parse(loc);
+                            }
+                            completed++;
+                            if (completed === weekKeys.length) onAllWeeksFetched();
+                        }
+                    };
+                    xhr.send();
+                })(weekKeys[w]);
+            }
+        }
+
+        function printMonthlyReport() {
+            document.body.classList.add("printing-report");
+            window.print();
+        }
+
+        function exportMonthlyCSV() {
+            var empSel = document.getElementById("report-emp-select");
+            var empName = empSel.options[empSel.selectedIndex].text;
+            var monthVal = document.getElementById("report-month-input").value;
+            var csvRows = [
+                '"التقرير الشهري - ' + monthVal + '",,,,',
+                '"الموظف: ' + empName + '",,,,',
+                '"التاريخ","الحضور","الانصراف","الساعات","ملاحظات"'
+            ];
+            for (var i = 0; i < lastMonthlyExportRows.length; i++) {
+                var r = lastMonthlyExportRows[i];
+                csvRows.push('"' + r[0] + '","' + r[1] + '","' + r[2] + '","' + r[3] + '","' + r[4] + '"');
+            }
+            var bom = "\uFEFF";
+            var blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "Monthly_Report_" + monthVal + ".csv";
             a.click();
             URL.revokeObjectURL(url);
         }
     </script>
 </body>
-</html>'''
+</html>
+
+
