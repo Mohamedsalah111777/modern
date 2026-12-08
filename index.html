@@ -135,6 +135,10 @@
             color: var(--primary);
         }
 
+        .print-only-title {
+            display: none;
+        }
+
         .sync-badge {
             font-size: 12px;
             padding: 3px 10px;
@@ -379,9 +383,10 @@
 
         @media print {
             body { background: white; font-size: 11px; }
-            #login-screen, .no-print, .status-strip, .controls, .done-toggle, .card-footer { display: none !important; }
+            #login-screen, .no-print, .status-strip, .controls, .done-toggle, .card-footer, .screen-only-title, #sync-status { display: none !important; }
             #app-container { display: block !important; max-width: 100%; padding: 0; }
-            .header-bar { border: none; border-bottom: 2px solid black; border-radius: 0; padding: 0 0 8px 0; margin-bottom: 12px; }
+            .header-bar { border: none; border-bottom: 2px solid black; border-radius: 0; padding: 0 0 8px 0; margin-bottom: 12px; justify-content: center; text-align: center; }
+            .print-only-title { display: block !important; margin: 0; font-size: 18px; color: black; font-weight: bold; }
             .cards-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -447,7 +452,8 @@
     <div id="app-container">
         <div class="header-bar">
             <div class="header-title">
-                <h1>جدول الحضور والانصراف الأسبوعي (HR)</h1>
+                <h1 class="screen-only-title">جدول الحضور والانصراف الأسبوعي (HR)</h1>
+                <h1 class="print-only-title">جدول قسم الهندسيه حضور وانصراف</h1>
                 <span id="sync-status" class="sync-badge">جاري الاتصال بـ Firebase...</span>
             </div>
 
@@ -490,15 +496,23 @@
 
         var TIME_OPTIONS = [
             "", "مستمر",
-            "00:00:00", "01:00:00", "02:00:00", "03:00:00", "04:00:00", "05:00:00",
-            "06:00:00", "07:00:00", "08:00:00", "09:00:00", "10:00:00", "11:00:00",
-            "12:00:00", "13:00:00", "14:00:00", "15:00:00", "16:00:00", "17:00:00",
-            "18:00:00", "19:00:00", "20:00:00", "21:00:00", "22:00:00", "23:00:00", "23:59:00"
+            "00:00", "01:00", "02:00", "03:00", "04:00", "05:00",
+            "06:00", "07:00", "08:00", "09:00", "10:00", "11:00",
+            "12:00", "13:00", "14:00", "15:00", "16:00", "17:00",
+            "18:00", "19:00", "20:00", "21:00", "22:00", "23:00", "23:59"
         ];
 
         var currentWeekStart = "";
         var weekData = { locked: false, employees: {} };
         var pollTimer = null;
+
+        function normalizeTimeVal(val) {
+            if (!val || val === "مستمر") return val || "";
+            if (val.length === 8 && val.indexOf(":") === 2) {
+                return val.substring(0, 5);
+            }
+            return val;
+        }
 
         function handleLogin(e) {
             if (e) e.preventDefault();
@@ -633,6 +647,13 @@
                         done: false,
                         days: days
                     };
+                } else if (weekData.employees[emp.id].days) {
+                    for (var k = 0; k < 7; k++) {
+                        if (weekData.employees[emp.id].days[k]) {
+                            weekData.employees[emp.id].days[k].in = normalizeTimeVal(weekData.employees[emp.id].days[k].in);
+                            weekData.employees[emp.id].days[k].out = normalizeTimeVal(weekData.employees[emp.id].days[k].out);
+                        }
+                    }
                 }
             }
         }
@@ -715,7 +736,7 @@
 
         function parseTimeToHours(timeStr) {
             if (!timeStr || timeStr === "مستمر") return null;
-            if (timeStr === "23:59:00") return 24;
+            if (timeStr === "23:59" || timeStr === "23:59:00") return 24;
             var parts = timeStr.split(":");
             var h = parseInt(parts[0], 10) || 0;
             var m = parseInt(parts[1], 10) || 0;
@@ -821,7 +842,12 @@
             for (var i = 0; i < EMPLOYEES.length; i++) {
                 var emp = EMPLOYEES[i];
                 if (parsed.employees && parsed.employees[emp.id]) {
-                    weekData.employees[emp.id].days = JSON.parse(JSON.stringify(parsed.employees[emp.id].days));
+                    var copiedDays = JSON.parse(JSON.stringify(parsed.employees[emp.id].days));
+                    for (var k = 0; k < copiedDays.length; k++) {
+                        copiedDays[k].in = normalizeTimeVal(copiedDays[k].in);
+                        copiedDays[k].out = normalizeTimeVal(copiedDays[k].out);
+                    }
+                    weekData.employees[emp.id].days = copiedDays;
                     weekData.employees[emp.id].done = false;
                 }
             }
@@ -864,11 +890,12 @@
         }
 
         function renderTimeOptions(selectedVal) {
+            var cleanVal = normalizeTimeVal(selectedVal);
             var html = "";
             for (var i = 0; i < TIME_OPTIONS.length; i++) {
                 var opt = TIME_OPTIONS[i];
                 var label = opt === "" ? "---" : opt;
-                var sel = opt === selectedVal ? "selected" : "";
+                var sel = opt === cleanVal ? "selected" : "";
                 html += '<option value="' + opt + '" ' + sel + '>' + label + '</option>';
             }
             return html;
@@ -991,4 +1018,4 @@
         }
     </script>
 </body>
-</html>
+</html>'''
