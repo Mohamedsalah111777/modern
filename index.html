@@ -175,7 +175,31 @@
     </div>
     <script>
         var ADMIN_PASSWORD = "mti12345";
-        var DB_URL = "https://modern-43a45-default-rtdb.firebaseio.com";
+        var DB_URL = "https:/" + "/modern-43a45-default-rtdb." + "firebaseio." + "com/";
+
+        function loadFirebaseSDK(callback) {
+            var base = "https:/" + "/www.gstatic." + "com/firebasejs/10.8.0/";
+            var s1 = document.createElement("script");
+            s1.src = base + "firebase-app-compat.js";
+            s1.onload = function() {
+                var s2 = document.createElement("script");
+                s2.src = base + "firebase-database-compat.js";
+                s2.onload = function() {
+                    try {
+                        firebase.initializeApp({ databaseURL: DB_URL });
+                        rtdb = firebase.database();
+                    } catch (e) {}
+                    if (callback) callback();
+                };
+                s2.onerror = function() { if (callback) callback(); };
+                document.head.appendChild(s2);
+            };
+            s1.onerror = function() { if (callback) callback(); };
+            document.head.appendChild(s1);
+        }
+
+        var rtdb = null;
+        var currentWeekRef = null;
 
         var EMPLOYEES = [
             { id: "emp1", name: "عاطف احمد حسين مسعود", code: "17" },
@@ -204,14 +228,11 @@
         var unlockedEmpIds = {};
         var adminUnlocked = false;
         var copyTargetEmpId = null;
-        var pollTimer = null;
-
+        var pendingRender = false;
         function cleanTimeStr(val) {
             if (!val) return "";
             if (val === "مستمر" || val === "إجازة") return val;
-            if (val.length === 8 && val.indexOf(":") !== -1) {
-                return val.substring(0, 5);
-            }
+            if (val.length === 8 && val.indexOf(":") !== -1) return val.substring(0, 5);
             return val;
         }
 
@@ -235,8 +256,7 @@
         function getCurrentSundayDate() {
             var now = new Date();
             now.setHours(12, 0, 0, 0);
-            var day = now.getDay();
-            now.setDate(now.getDate() - day);
+            now.setDate(now.getDate() - now.getDay());
             return now;
         }
 
@@ -257,6 +277,7 @@
             }
             return html;
         }
+
         function populateWeekDropdown() {
             var select = document.getElementById("week-select");
             select.innerHTML = buildWeekOptionsHtml();
@@ -272,45 +293,58 @@
 
         window.addEventListener("DOMContentLoaded", function() {
             populateWeekDropdown();
-            loadPasswords();
-            loadWeekData(currentWeekStart);
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(function() {
-                fetchFromFirebase(currentWeekStart, true);
-                loadPasswords();
-            }, 6000);
+            loadPasswordsCache();
+            loadWeekDataLocal(currentWeekStart);
+
+            loadFirebaseSDK(function() {
+                if (rtdb) {
+                    listenToPasswords();
+                    listenToWeekFirebase(currentWeekStart);
+                    rtdb.ref(".info/connected").on("value", function(snap) {
+                        if (snap.val() === true) {
+                            setSyncBadge(true, "متصل سحابياً بـ Firebase 🟢");
+                        } else {
+                            setSyncBadge(false, "وضع التخزين المحلي (جاري إعادة الاتصال...)");
+                        }
+                    });
+                } else {
+                    setSyncBadge(false, "وضع التخزين المحلي (أوفلاين)");
+                }
+            });
         });
 
         function changeWeekSelect() {
             currentWeekStart = document.getElementById("week-select").value;
             localStorage.setItem("last_selected_week", currentWeekStart);
-            loadWeekData(currentWeekStart);
+            loadWeekDataLocal(currentWeekStart);
+            if (rtdb) listenToWeekFirebase(currentWeekStart);
         }
-
-        function loadPasswords() {
+        function loadPasswordsCache() {
             var localPwd = localStorage.getItem("emp_passwords_cache");
             if (localPwd) {
                 try { empPasswords = JSON.parse(localPwd); } catch (e) {}
             }
-            fetch(DB_URL + "/passwords.json?t=" + Date.now(), { cache: "no-store" })
-                .then(function(res) { return res.ok ? res.json() : null; })
-                .then(function(remotePwd) {
-                    if (remotePwd && typeof remotePwd === "object") {
+        }
+
+        function listenToPasswords() {
+            if (!rtdb) return;
+            rtdb.ref("passwords").on("value", function(snap) {
+                var remotePwd = snap.val();
+                if (remotePwd && typeof remotePwd === "object") {
+                    var currentPwdStr = JSON.stringify(empPasswords);
+                    var remotePwdStr = JSON.stringify(remotePwd);
+                    if (currentPwdStr !== remotePwdStr) {
                         empPasswords = remotePwd;
-                        localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
+                        localStorage.setItem("emp_passwords_cache", remotePwdStr);
                         renderApp();
                     }
-                })
-                .catch(function() {});
+                }
+            });
         }
 
         function savePasswords() {
             localStorage.setItem("emp_passwords_cache", JSON.stringify(empPasswords));
-            fetch(DB_URL + "/passwords.json", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(empPasswords)
-            }).catch(function() {});
+            if (rtdb) rtdb.ref("passwords").set(empPasswords);
         }
 
         function handleEmpAuth(empId) {
@@ -408,56 +442,45 @@
             else badge.classList.remove("online");
         }
 
-        function fetchFromFirebase(weekKey, isBackground) {
-            fetch(DB_URL + "/schedules/" + weekKey + ".json?t=" + Date.now(), { cache: "no-store" })
-                .then(function(res) {
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    return res.json();
-                })
-                .then(function(remoteData) {
-                    setSyncBadge(true, "متصل سحابياً بـ Firebase 🟢");
-                    if (remoteData && remoteData.employees) {
-                        var currentStr = JSON.stringify(weekData);
-                        var remoteStr = JSON.stringify(remoteData);
-                        if (currentStr !== remoteStr) {
-                            weekData = remoteData;
-                            ensureAllEmployeesExist();
-                            localStorage.setItem("week_schedule_" + weekKey, JSON.stringify(weekData));
-                            renderApp();
-                        }
-                    }
-                })
-                .catch(function(err) {
-                    if (!isBackground) {
-                        setSyncBadge(false, "وضع التخزين المحلي (" + err.message + ")");
-                    }
-                });
-        }
-
-        function loadWeekData(weekKey) {
+        function loadWeekDataLocal(weekKey) {
             var localRaw = localStorage.getItem("week_schedule_" + weekKey);
             weekData = localRaw ? JSON.parse(localRaw) : createEmptyWeekStructure();
             ensureAllEmployeesExist();
             renderApp();
-            fetchFromFirebase(weekKey, false);
+        }
+
+        function listenToWeekFirebase(weekKey) {
+            if (!rtdb) return;
+            if (currentWeekRef) currentWeekRef.off();
+            currentWeekRef = rtdb.ref("schedules/" + weekKey);
+            currentWeekRef.on("value", function(snap) {
+                var remoteData = snap.val();
+                if (remoteData && remoteData.employees) {
+                    var currentStr = JSON.stringify(weekData);
+                    var remoteStr = JSON.stringify(remoteData);
+                    if (currentStr !== remoteStr) {
+                        weekData = remoteData;
+                        ensureAllEmployeesExist();
+                        localStorage.setItem("week_schedule_" + weekKey, JSON.stringify(weekData));
+                        renderApp();
+                    }
+                }
+            });
         }
 
         function saveWeekData() {
             localStorage.setItem("week_schedule_" + currentWeekStart, JSON.stringify(weekData));
-            setSyncBadge(true, "جاري الحفظ سحابياً...");
-            fetch(DB_URL + "/schedules/" + currentWeekStart + ".json", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(weekData)
-            })
-            .then(function(res) {
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                setSyncBadge(true, "تم الحفظ سحابياً 🟢");
-            })
-            .catch(function(err) {
-                setSyncBadge(false, "محفوظ محلياً (" + err.message + ")");
-            });
+            if (rtdb) {
+                rtdb.ref("schedules/" + currentWeekStart).set(weekData)
+                    .then(function() {
+                        setSyncBadge(true, "تم الحفظ سحابياً 🟢");
+                    })
+                    .catch(function(err) {
+                        setSyncBadge(false, "محفوظ محلياً (" + err.message + ")");
+                    });
+            }
         }
+
         function getFormattedDates(startStr) {
             var parts = startStr.split("-");
             var base = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -475,6 +498,13 @@
             return !!(unlockedEmpIds[empId] || adminUnlocked);
         }
 
+        document.addEventListener("focusout", function() {
+            if (pendingRender) {
+                pendingRender = false;
+                setTimeout(renderApp, 120);
+            }
+        });
+
         function updateTime(empId, dayIdx, field, value) {
             if (!canEditEmployee(empId)) return;
             var empDays = weekData.employees[empId].days;
@@ -485,7 +515,7 @@
                 empDays[dayIdx].out = "إجازة";
                 if (empDays[dayIdx].note.indexOf("صباح اليوم التالي") !== -1) empDays[dayIdx].note = "";
                 saveWeekData();
-                renderApp();
+                renderApp(true);
                 return;
             } else {
                 if (field === "in" && empDays[dayIdx].out === "إجازة") empDays[dayIdx].out = "";
@@ -511,7 +541,7 @@
             }
 
             saveWeekData();
-            renderApp();
+            renderApp(true);
         }
 
         function updateNote(empId, dayIdx, value) {
@@ -530,7 +560,7 @@
             if (!canEditEmployee(empId)) return;
             weekData.employees[empId].done = !weekData.employees[empId].done;
             saveWeekData();
-            renderApp();
+            renderApp(true);
         }
 
         function toggleLock() {
@@ -545,7 +575,7 @@
             }
             weekData.locked = !weekData.locked;
             saveWeekData();
-            renderApp();
+            renderApp(true);
         }
 
         function openCopyModal(empId) {
@@ -575,26 +605,32 @@
             }
             var targetId = copyTargetEmpId;
 
-            fetch(DB_URL + "/schedules/" + sourceWeek + "/employees/" + targetId + ".json?t=" + Date.now(), { cache: "no-store" })
-                .then(function(res) { return res.ok ? res.json() : null; })
-                .then(function(remoteEmp) {
-                    if (remoteEmp && remoteEmp.days) {
-                        applySingleEmployeeCopy(targetId, remoteEmp.days);
-                        return;
-                    }
-                    var localRaw = localStorage.getItem("week_schedule_" + sourceWeek);
-                    if (localRaw) {
-                        var parsed = JSON.parse(localRaw);
-                        if (parsed.employees && parsed.employees[targetId]) {
-                            applySingleEmployeeCopy(targetId, parsed.employees[targetId].days);
+            if (rtdb) {
+                rtdb.ref("schedules/" + sourceWeek + "/employees/" + targetId).once("value")
+                    .then(function(snap) {
+                        var remoteEmp = snap.val();
+                        if (remoteEmp && remoteEmp.days) {
+                            applySingleEmployeeCopy(targetId, remoteEmp.days);
                             return;
                         }
-                    }
-                    alert("لا توجد بيانات محفوظة لهذا الموظف في الأسبوع المختار (" + sourceWeek + ").");
-                })
-                .catch(function() {
-                    alert("حدث خطأ أثناء الاتصال بالسحابة.");
-                });
+                        fallbackLocalCopy(sourceWeek, targetId);
+                    })
+                    .catch(function() { fallbackLocalCopy(sourceWeek, targetId); });
+            } else {
+                fallbackLocalCopy(sourceWeek, targetId);
+            }
+        }
+
+        function fallbackLocalCopy(sourceWeek, targetId) {
+            var localRaw = localStorage.getItem("week_schedule_" + sourceWeek);
+            if (localRaw) {
+                var parsed = JSON.parse(localRaw);
+                if (parsed.employees && parsed.employees[targetId]) {
+                    applySingleEmployeeCopy(targetId, parsed.employees[targetId].days);
+                    return;
+                }
+            }
+            alert("لا توجد بيانات محفوظة لهذا الموظف في الأسبوع المختار (" + sourceWeek + ").");
         }
 
         function applySingleEmployeeCopy(empId, sourceDays) {
@@ -611,7 +647,7 @@
             weekData.employees[empId].done = false;
             saveWeekData();
             closeCopyModal();
-            renderApp();
+            renderApp(true);
             alert("تم نسخ شيفتات الموظف بنجاح!");
         }
         function renderTimeOptions(selectedVal) {
@@ -626,7 +662,12 @@
             return html;
         }
 
-        function renderApp() {
+        function renderApp(forceRender) {
+            var active = document.activeElement;
+            if (!forceRender && active && (active.tagName === "SELECT" || active.tagName === "INPUT")) {
+                pendingRender = true;
+                return;
+            }
             var dates = getFormattedDates(currentWeekStart);
             var lockBtn = document.getElementById("lock-btn");
             if (weekData.locked) {
@@ -834,19 +875,25 @@
             var schedulesMap = {};
 
             var promises = weekKeys.map(function(wk) {
-                return fetch(DB_URL + "/schedules/" + wk + ".json?t=" + Date.now(), { cache: "no-store" })
-                    .then(function(res) { return res.ok ? res.json() : null; })
-                    .then(function(data) {
-                        if (data) schedulesMap[wk] = data;
-                        else {
+                if (rtdb) {
+                    return rtdb.ref("schedules/" + wk).once("value")
+                        .then(function(snap) {
+                            var data = snap.val();
+                            if (data) schedulesMap[wk] = data;
+                            else {
+                                var loc = localStorage.getItem("week_schedule_" + wk);
+                                if (loc) schedulesMap[wk] = JSON.parse(loc);
+                            }
+                        })
+                        .catch(function() {
                             var loc = localStorage.getItem("week_schedule_" + wk);
                             if (loc) schedulesMap[wk] = JSON.parse(loc);
-                        }
-                    })
-                    .catch(function() {
-                        var loc = localStorage.getItem("week_schedule_" + wk);
-                        if (loc) schedulesMap[wk] = JSON.parse(loc);
-                    });
+                        });
+                } else {
+                    var loc = localStorage.getItem("week_schedule_" + wk);
+                    if (loc) schedulesMap[wk] = JSON.parse(loc);
+                    return Promise.resolve();
+                }
             });
 
             Promise.all(promises).then(function() {
