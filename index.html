@@ -313,12 +313,15 @@
             });
         });
 
-        function changeWeekSelect() {
-            currentWeekStart = document.getElementById("week-select").value;
+                function changeWeekSelect() {
+            var sel = document.getElementById("week-select");
+            currentWeekStart = sel.value;
+            sel.blur();
             localStorage.setItem("last_selected_week", currentWeekStart);
             loadWeekDataLocal(currentWeekStart);
             if (rtdb) listenToWeekFirebase(currentWeekStart);
         }
+
         function loadPasswordsCache() {
             var localPwd = localStorage.getItem("emp_passwords_cache");
             if (localPwd) {
